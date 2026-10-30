@@ -33,6 +33,19 @@ Organic forms (heads, skulls, necks, creatures, wearable shells) built from Cont
    - field of view raycast from the eyeball centres through every part;
    - weight per part.
    Build headless with `just build <m>`; use `--allow-fail` to save a failing state for inspection.
+8. **Sight cones carve the solid, before shelling** (`head_geo._vision_cones` in cerberus-snarl):
+   - One convex hull per eye: apex at the eyeball centre (pupil x, 10 mm behind the eye plane) plus 32 rim points on a quarter-ellipse per quadrant, through the Vision Out/In/Up/Down angles. The left eye is the right eye's points mirrored, then hulled.
+   - Subtract the cones from the head **before** the shell offset, so the wall follows the funnel instead of the cut opening into the hollow. The face liner (next step) stays out of them.
+   - FOV then holds by construction; `checks.py` raycasts it.
+9. **Face liner:** where the head comes closer to the face than Face Clear + Wall, grow it out to that offset: `INTERSECT(proxy + clear + wall, head + wall) - cones - below Jaw Line`, unioned onto the head. Otherwise the wall thins against the face at the temples and under the funnels.
+10. **Detail grooves (wrinkles, furrows, nostrils) as cutters snapped to the skin.**
+    - Raycast the evaluated head and put each groove centre at skin + (r - depth) **outward**. Soft U grooves: r 3.5, 1.6 mm deep.
+    - Taper the end points to r < that offset, so the grooves fade out instead of ending in a deep cap.
+    - Then a detail pass on the solid: cutters at 0.8 mm voxels, Difference, re-voxelise, SDF Mean ×3 with band = iterations + 6. This rounds every cut edge.
+11. **Min-wall trim** (anything thinner than Min Wall goes):
+    - shrink the finished shell by Min Wall / 2, grow it back by Min Wall / 2 + one finish voxel, and INTERSECT with the exact shell;
+    - the exact boolean surfaces survive and only thin bits and knife edges are cut. Finish voxel < Wall - Min Wall (0.3 mm for 2.0 / 1.6).
+12. **Mouth and jaw opening:** flat Z cuts through the hollow muzzle (Lip Line forward of Muzzle Start, Jaw Line behind it, both −68 for one continuous edge). A flat cut through a hollow form leaves full-wall rims and opens the underside.
 
 ## bpy
 ```python
@@ -56,9 +69,26 @@ fil = gn.node(t, "GeometryNodeSDFGridFillet")                                   
 - **Thin tips under one voxel** (a fang tip at 1.2 mm × 0.8 scale) come out as 6-face islands. Drop fragments in every part, not just the shell.
 - **Mesh Boolean MANIFOLD returned nothing** when its input was empty because the proxy object had lost its geometry upstream. An empty operand looks like a solver failure: probe the inputs first.
 - **Object Info on an object in a hidden collection** evaluates to nothing. A rig in Work must stay visible (`20_heads.py` re-shows Work).
+- **Mesh Boolean INTERSECT and UNION read only the multi-input `Mesh 2`;** `Mesh 1` is disabled and linking to it is ignored. A cavity "inner ∩ box" came out as the whole box. Link every operand to Mesh 2 (`_bool` in cerberus-snarl's `head_geo.py`).
+- **SDF Grid Mean on a thin shell erases it.** Mid-opening, a 2 mm wall is a 0.4 mm core, and the mean left only the horns. Mean only solids, with band ≥ iterations + 6: 6 iterations in the default 6-voxel band tore holes.
+- **Re-meshing the whole shell leaves voxel terraces** on big flat cuts (ridges every voxel/tan θ: about 7 mm for a plane 4° off-axis at 0.5 mm). Trim with the opened volume instead (step 11). A margin under one voxel let the terraces cut grooves.
+- **Opening core under one voxel → holes.** Wall 2.0 with Min Wall 1.6 leaves a 0.4 mm core; at 0.5 mm finish voxels it broke up and the trim punched holes along grooves. Finish voxel 0.3 fixed it.
+- **Pyramid sight cones leave flat boards** on the muzzle and cheeks. Elliptical rims curve the carved faces and keep more cheek at the diagonals, with the same axis angles.
+- **Down sight vs snout** (FOV measured in the eye's own plane):
+  - 60° down needs nothing in front of and below the eye, so it guts any muzzle;
+  - at 40° the cheeks are boxes beside a slot;
+  - at 30° they merge into the muzzle.
+  - Snout width ahead of the eyes is capped at about pupil x − d·tan(Vision In) (±21-29 mm).
+- **A cavity swept down by stepped copies tore the lower muzzle sides:** below its widest point the copy passes out through the curving outer skin. Use flat cuts (step 12).
+- **Webs between the inner cavity and the face cavity** (1.2-1.6 mm, where they nearly meet) are fixed by the min-wall trim at Min Wall. Removing "within Wall/2 of both" left new knife edges.
+- **Groove centre offset sign:** inward vs outward along the ray decides between a 1.9 mm groove and a 2.9 mm slot that thins the wall.
+- **Wall check by vertex-normal rays reads thin at creases** (the averaged normal exits through the next face). Skip vertices whose faces turn > 20° off the normal, and report how many were skipped.
 
 ## Models
 - cerberus-mask (2026-10-25/26):
   - three dog heads (center half mask + two on necks from a shoulder yoke), head proxy, tagged cutters, hex-grille visor;
   - split into Rig + Mask/Body/Visor groups;
   - `checks.py` for field of view, pieces and weight.
+- cerberus-snarl (2026-10-30): clean-start half mask in the Etsy demon-dog style.
+  - Elliptical sight cones carved before shelling, face liner, skin-snapped soft grooves with a detail pass, min-wall trim by opening.
+  - FaceOffsets cached on its own object; baked `Print/Mask_Print`. All in `builders/head_geo.py`.
