@@ -1,0 +1,29 @@
+# GN inputs for this model. kit.params pushes [base] (merged with a variant's overrides)
+# into the matching modifier inputs by socket name. Keys are the GN input names.
+
+[base]
+"Head Voxel Size" = 2.0
+"Head Fillet" = 10
+"Head Smooth" = 2
+"Detail Voxel Size" = 0.8
+"Detail Smooth" = 3
+"Mask Voxel Size" = 1.0      # inner wall follows the 3.5 mm grooves (1.5 left them thin)
+"Wall" = 2.0                  # brief: 2.4 nominal; 2.0 for weight and a quicker print (>= 1.6)
+"Face Clear" = 6.0
+"Mask Back" = 10.0
+"Lip Line" = -68.0
+"Muzzle Start" = -60.0        # Jaw Line behind it: no flaps beside the muzzle root
+"Jaw Line" = -68.0           # = Lip Line: one continuous lower edge; cheeks enclose the lower face
+"Vision Out" = 50.0
+"Vision In" = 4.0
+"Vision Up" = 15.0
+"Vision Down" = 34.0          # check wants >= 30 (60 -> 40 -> 30: cheeks merge into the muzzle)
+"Min Wall" = 1.6               # trim pass removes anything thinner (webs between the cavities)
+"Min Wall Pass" = true
+"Finish Voxel Size" = 0.3     # resolves the Wall - Min Wall = 0.4 mm core (0.5 broke it into holes)
+
+# Quick live iteration (~3 s a step instead of ~10): skip the thin-wall trim, coarser shell.
+# kit.params.apply("preview") while sculpting; apply base before checks, views or build.
+[variants.preview]
+"Min Wall Pass" = false
+"Mask Voxel Size" = 1.5
