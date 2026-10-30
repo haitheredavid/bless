@@ -54,8 +54,14 @@ bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
 - **Bake for headless renders.** A heavy live modifier gets the headless studio render killed for memory (exit −9). Freeze it into `Print` (`bpy.data.meshes.new_from_object`), save with the live modifier off, and set `[render] collection = "Print"`. Render, views and turntable then use the bake: 5 shots in 17 s. `blend variants` always renders Model, because variants set live params.
 - **Adding an input to an existing group leaves the modifier's value at 0/False,** not the socket default (Jaw Line, Vision angles and Min Wall Pass all came up 0). Run `params.apply` after every group rebuild that adds inputs.
 - **Eval cells time out at 30 s too, and the kernel's globals can be lost.** Keep helper definitions in a small cell you can re-run.
+- **Agent and Blender on different machines** (agent in a container, Blender on the Mac): the repo is shared, the rest isn't.
+  - `look` with an add-on behind protocol 15 writes its screenshot to the Mac's `/tmp`, which the agent can't read. Render instead: a temporary ortho camera + Workbench into `models/<m>/out/*.png`, then read the file; remove the camera after.
+  - Files outside the repo (a Desktop screenshot): copy them into `out/` with Blender's Python (`shutil.copy`).
+  - Headless `just` recipes need the Mac's Blender: launch them from Blender's Python with `subprocess.Popen([... 'just', r, m], cwd=repo, stdin=subprocess.DEVNULL, start_new_session=True)`, a PATH including `/opt/homebrew/bin` and `~/.local/bin`, and stdout to a log in `out/`; poll the log. Save first. Without `stdin=DEVNULL` every child Python dies at startup (`init_sys_streams: Bad file descriptor`).
+- **Rendering a live heavy GN object times out** (it re-evaluates in the render depsgraph). Bake first (`bake_print()` reuses the evaluated mesh) and render the bake.
 
 ## Models
 - witch-frame (2026-10-10): first session; added the mm-unit, session-module and builder-assert notes.
 - cerberus-mask (2026-10-26): MCP timeouts led to `blend build` (headless, `--allow-fail`), `checks.py`, and the mm `look` framing note.
 - cerberus-snarl (2026-10-30): profiling, preview variant + lazy Switch, a cached static-input object, display modes, and baked headless renders (`[render] collection`, `blend views --collection`). The `look` distance note corrected.
+- cerberus-snarl (2026-10-30, strap-print): agent in a container with Blender on the Mac: Workbench renders into `out/` for `look`, `just` launched through Blender's Python.

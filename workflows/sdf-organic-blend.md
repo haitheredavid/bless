@@ -23,6 +23,8 @@ Organic forms (heads, skulls, necks, creatures, wearable shells) built from Cont
 5. **Wearable shell** = `Difference(form, form offset -Wall, proxy SDF offset +Face Clear, back-clip box, cutters)`.
    - Then drop loose fragments: Mesh Island + Accumulate face area per island; delete islands under 25% of the biggest.
    - Cutters that must stay on the wearer (eye openings) are left out of the part's scale (Center Scale), so they stay on the pupils.
+   - **Palate floor on a half mask:** clip the *hollow*, not the outer: `inner − box(below Lip Line + Wall, forward of Palate Back)`. The Lip Line cut then leaves a one-wall floor under the snout for the teeth to root in, and the mouth stays open behind Palate Back (keep it ~6 mm ahead of the face offset).
+   - **Strap slots:** one stadium prism (convex hull of two cylinders, Gap wide, Width long) placed per slot, Bridge ahead of the back clip, subtracted in the shell DIFFERENCE **before** unioning add-ons (teeth, tufts), so they are never pierced. Temples cut along X through the upper side lobe; crown is the same prism turned 90° about Y, cutting down through the dome. The strap goes in through the slot and out the open back, round the bridge. Pick the height from a ray profile of the back edge (wall facing out, clear of the eye band, add-on roots and the ear). `_strap_slots` in cerberus-snarl's `head_geo.py`.
 6. **Thin insert behind an opening** (eye grille visor):
    - Plate = proxy SDF offset by Face Clear minus by Face Clear - Thick, at a finer voxel on a clipped region of the proxy (Mesh Boolean INTERSECT, MANIFOLD).
    - Trim it to the openings grown by a glue margin with a **mesh** boolean (see Gotchas).
@@ -31,7 +33,8 @@ Organic forms (heads, skulls, necks, creatures, wearable shells) built from Cont
    - pieces per part, with each piece's position;
    - open edges;
    - field of view raycast from the eyeball centres through every part;
-   - weight per part.
+   - weight per part;
+   - features as rays from their params: strap slots open at the centre and both end arcs, with a solid bridge; palate floor under the snout. Negative-test each by moving the param on the modifier only (the bake stays put).
    Build headless with `just build <m>`; use `--allow-fail` to save a failing state for inspection.
 8. **Sight cones carve the solid, before shelling** (`head_geo._vision_cones` in cerberus-snarl):
    - One convex hull per eye: apex at the eyeball centre (pupil x, 10 mm behind the eye plane) plus 32 rim points on a quarter-ellipse per quadrant, through the Vision Out/In/Up/Down angles. The left eye is the right eye's points mirrored, then hulled.
@@ -83,6 +86,8 @@ fil = gn.node(t, "GeometryNodeSDFGridFillet")                                   
 - **Webs between the inner cavity and the face cavity** (1.2-1.6 mm, where they nearly meet) are fixed by the min-wall trim at Min Wall. Removing "within Wall/2 of both" left new knife edges.
 - **Groove centre offset sign:** inward vs outward along the ray decides between a 1.9 mm groove and a 2.9 mm slot that thins the wall.
 - **Wall check by vertex-normal rays reads thin at creases** (the averaged normal exits through the next face). Skip vertices whose faces turn > 20° off the normal, and report how many were skipped.
+- **A side gap beside the sight opening may not be the cone.** Narrowing Vision Out 50 → 35 left the eye-level channel and out FOV 61° unchanged: the gap was between the Brow and Cheek blobs in the kept-clear eye band, opened through to the face by the shell. If the out FOV is wider than the cone, add mass: a temple blob bridging brow and cheek, > 55° off forward from the eyeball, closes it, and the cone still owns the sight (out FOV then 45).
+- **Vision In 0 puts the snout side on the down-sight line** (down FOV 33 → 5-12°: the down rays graze the flat inner face). Keep a few degrees in (4).
 
 ## Models
 - cerberus-mask (2026-10-25/26):
@@ -92,3 +97,4 @@ fil = gn.node(t, "GeometryNodeSDFGridFillet")                                   
 - cerberus-snarl (2026-10-30): clean-start half mask in the Etsy demon-dog style.
   - Elliptical sight cones carved before shelling, face liner, skin-snapped soft grooves with a detail pass, min-wall trim by opening.
   - FaceOffsets cached on its own object; baked `Print/Mask_Print`. All in `builders/head_geo.py`.
+  - Strap harness (temple + crown slots), palate floor, temple blobs closing the side channel; 279 g (2026-10-30 strap-print).
