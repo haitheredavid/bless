@@ -6,6 +6,8 @@ How a session works with the live Blender instance through blender-mcp. Read thi
 
 - `.mcp.json` runs `uvx blender-mcp`. The add-on must be installed in Blender: `just addon`, then restart Blender.
 - If `get_addon_status` reports `up_to_date: false`, tell the user to run `just addon`. Do not install it yourself mid-session.
+- Both blender-mcp and `blend` (`blend repl`, bridge checks) connect to `BLENDER_HOST` (default `localhost`). In the paseo-env container it is `host.docker.internal`: the agent drives the Mac's Blender, and `just open` / headless `blend` scripts must run in a Mac terminal (no Blender in the container).
+  - Running Mac-side commands from the container (Popen through Blender's Python): `engineering-guide.md`, "Agent in a container".
 
 ## Connect
 
@@ -22,7 +24,7 @@ How a session works with the live Blender instance through blender-mcp. Read thi
 
 - One step = one part, one node group change, or one modifier-input change. Never a whole model in one call.
 - Write idempotent code: look objects and node groups up by name and create them only if missing. A re-run must not duplicate.
-- End each step with a small summary dict (names, counts, key dims) as the last expression or a `print`. Do not dump whole meshes or node trees.
+- End each step with a small summary dict (names, counts, key dims) passed to `print`. `execute_blender_code` returns printed output only, not the last expression. Do not dump whole meshes or node trees.
 - Avoid `bpy.ops` that need a UI context. Prefer data API calls. When an operator is unavoidable, use `bpy.context.temp_override(...)`.
 - Find shader and GN nodes **by type**, never by name; names are localized. Read enum identifiers from `bl_rna` instead of hardcoding them. Set `render.engine` inside `try/except TypeError`.
 - Material colour goes on shader node inputs. `diffuse_color` is viewport-only.
@@ -34,6 +36,9 @@ How a session works with the live Blender instance through blender-mcp. Read thi
 - `max_size` ~512 for routine checks; go larger only for a detail review the user asked for.
 - Prefer `look(mode="angles", views=[...])` with 1-2 views. For comparisons, build a variant grid and look once.
 - For thin or flat models (frames, panels) use a low 3/4 view to read depth; top views only show outline.
+- When `look` can't capture (add-on behind the server's protocol, or the screenshot lands on another machine's `/tmp`), render instead: a temporary ortho camera with Workbench into `models/<m>/out/*.png`, then read the file.
+  - Set the camera's `clip_end` large: in mm scenes the default 100 clips everything.
+  - In print display mode the `Print` collection is `hide_render=True`; toggle it (and Model) for the render, then restore both and delete the camera.
 
 ## Co-editing protocol
 
@@ -50,6 +55,7 @@ How a session works with the live Blender instance through blender-mcp. Read thi
 - Undo over MCP is unreliable. Make changes reversible with params, or `/checkpoint` before a risky step.
 - Save (`bpy.ops.wm.save_mainfile()`) before any `just` / `blend` command. Headless scripts read the file from disk.
 - Units: in an mm model 1 BU = 1 mm. Check `scene.unit_settings` before writing literal sizes.
+- MCP calls time out at 30 s but keep running in Blender. For long work (`build_all` on a large model, a Speckle publish of ~1M triangles) store the result in `bpy.app.driver_namespace["<key>"]` and read it in a follow-up call. Never re-run the call.
 
 ## Logging steps
 

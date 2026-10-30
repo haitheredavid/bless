@@ -44,7 +44,9 @@ Models are resolved by name (`kit.speckle.ensure_model`), so no ids need storing
 > Known bug: versions currently arrive without mesh geometry. See `active/20261010-speckle-no-geometry.md`.
 
 
-- The Model collection, with modifiers applied, so the published geometry is the evaluated GN result.
+- The Model collection by default, with modifiers applied, so the published geometry is the evaluated GN result.
+- In a print display mode Model is empty: pass the bake, `kit.speckle.publish(..., objects=[<Print bake>])` (cerberus-snarl: `Mask_Print`).
+- A publish of ~1M triangles outlasts the 30 s MCP timeout. Store the returned version id in `bpy.app.driver_namespace` and read it in a follow-up call.
 - Versions have no message field (a server API gap), so context rides on each object as custom properties: `blend_model`, `blend_variant`, `blend_step`, `blend_session`, `blend_git`. They're stamped only for the publish and removed afterwards.
 - The returned version id goes on the latest step: `blend step <m> --speckle-version <id>`.
 - Ingestion is asynchronous: the version appears in `kit.speckle.versions()` and the web UI a few seconds after `publish` returns.

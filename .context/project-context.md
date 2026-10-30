@@ -17,7 +17,7 @@ user <-> Blender (live)  <--MCP:9876-- agent (execute_blender_code, look)
    lib/kit, lib/patterns (bpy helpers)      blend CLI (host, Python 3.13, typer)
 ```
 
-- **Live:** the agent edits the open Blender via MCP in small steps; the user can edit the same scene.
+- **Live:** the agent edits the open Blender via MCP in small steps; the user can edit the same scene. The agent may run in a container on another host (`BLENDER_HOST`); only the repo is shared (`engineering-guide.md`).
 - **Headless:** `blend` runs `blender -b model.blend -P script.py -- --result out.json` for check, export, render, views, turntable. It reads the file from disk, so save first.
 - **History:** `blend step` appends to `models/<m>/log/`; `/checkpoint` publishes a version through the Speckle Blender connector.
 

@@ -11,6 +11,18 @@
 - `just check|export|render|views|turntable <m>` - headless runs against the saved file.
 - `just wrap <m>` - check, export, render.
 - `just site-export <m>`, `just site-dev`, `just site-build` - the Pages gallery (see `workflows/web-demo.md`).
+- `just print-pack <m>`, then bambi - see `workflows/print-handoff.md` (bed margins, `bambi init --force` resets, watertight STLs via `kit.mesh.print_safe`). Two traps not obvious from the spec:
+  - `supports = "auto"` keeps the process profile's choice, and bambi's `0.20mm_standard` has supports **off**. Use `build-plate` or `everywhere` when supports are intended.
+  - Run `bambi printer ams` before slicing and match the `filament` profile and `[print] ams_slot` to the spool actually loaded.
+
+### Agent in a container, Blender on the Mac
+
+Only the repo path is shared. The container has no `blender` or `bambi`, so `just` recipes that launch Blender (build, check, render, views, print-pack, ...) and `bambi` fail there.
+
+- Run them on the Mac from Blender's Python over MCP: `subprocess.Popen(['/bin/bash', '-lc', cmd], cwd=REPO, env=<os.environ with ~/.local/bin and /opt/homebrew/bin on PATH>, stdin=subprocess.DEVNULL, stdout=<log in models/<m>/out/>, start_new_session=True)`, then poll the log from the container. Save the `.blend` first.
+- `stdin=subprocess.DEVNULL` is required: without it every child Python dies at startup (`init_sys_streams: Bad file descriptor`).
+- `uv` on the Mac recreates `.venv` by itself when the container rebuilt it for Linux; no manual fix needed.
+- More (renders instead of `look`, copying files from outside the repo): `workflows/mcp-modeling-loop.md` Gotchas.
 
 ## Code areas
 
