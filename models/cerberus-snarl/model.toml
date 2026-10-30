@@ -63,11 +63,21 @@ collection = "Print"          # what gets baked (Model if you don't split parts)
 bed = 256                     # mm, square (Bambu Lab P1S)
 printer = "Bambu Lab P1S"
 material = "PETG"             # checks.py weighs at 1.27 g/cm3
-orientation = "upright as worn (223 x 158 footprint, 255 tall, within the 256 build height); supports under the brow, muzzle and tufts"
-# hardware = []
-# assembly = []
+orientation = "back-down: the planar Mask Back cut on the bed, face up (223 x 255 footprint, 158 tall); 200 cm2 overhang vs 347 upright"
+hardware = ["25 mm elastic strap, ~600 mm (round the back)", "25 mm strap, ~350 mm (crown, over the head)", "4 strap fasteners (sew, rivet or buckle)"]
+assembly = [
+    "Thread each end of the back strap in through a temple slot and out the open back of the upper lobe, round the 8 mm bridge; fasten it back on itself",
+    "Thread the crown strap down through the dome slot and out the open back, round its bridge; run it over the head and fasten it to the middle of the back strap",
+]
 # feedback_applied = []      # results.json recommendation ids taken (`blend print-results`)
 # feedback_declined = []     # ...or turned down; re-pack after editing
+
+[[print.part]]
+match = "Mask_Print"
+rotate = [-90, 0, 0]          # +Y (Mask Back plane) -> -Z: back cut on the bed
+orientation_why = "Mask Back is one planar cut: a real first layer, 40% less overhang than upright, strap slots print vertical; upright stood on fang tips with 1 mm Z spare"
+supports = "auto"
+supports_why = "brow overhang, horns and tufts, and the lobe interiors over the open back"
 
 # [[print.part]]              # per-part intent; fnmatch `match`, later entries win key by key
 # match = "Piece_*"

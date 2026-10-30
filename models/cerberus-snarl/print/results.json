@@ -1,0 +1,38 @@
+{
+  "schema": "print-results/1",
+  "model": "cerberus-snarl",
+  "pack": "print",
+  "runs": [
+    {
+      "id": "che-20261030-01",
+      "kind": "check",
+      "at": "2026-10-30T17:42:10-04:00",
+      "severity": "block",
+      "summary": {
+        "ok": 0,
+        "warn": 0,
+        "block": 1
+      },
+      "layer_height": 0.2,
+      "supports": false,
+      "report": "out/check.json",
+      "spec_hash": "f4a1e1ac811af7f1"
+    },
+    {
+      "id": "che-20261030-02",
+      "kind": "check",
+      "at": "2026-10-30T17:46:29-04:00",
+      "severity": "block",
+      "summary": {
+        "ok": 0,
+        "warn": 0,
+        "block": 1
+      },
+      "layer_height": 0.2,
+      "supports": false,
+      "report": "out/check.json",
+      "spec_hash": "094ad6d9032f2e81"
+    }
+  ],
+  "recommendations": []
+}

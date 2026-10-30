@@ -10,8 +10,10 @@ Head-local frame (same as cerberus-mask): origin between the pupils, -Y forward 
 wearer's view), Z up. CTL_Head curves sit at object location (0, 0, EYE_HEIGHT).
 """
 
+import math
+
 import bpy
-from kit import control, gn, scene
+from kit import control, gn, mesh, scene
 
 EYE_HEIGHT = 420.0  # mm, pupils above z=0 (HeadProxy bust on z=0)
 
@@ -33,6 +35,9 @@ HEAD = {
     # cheeks wrap the lower face below the sight cones' floor (a plane falling forward
     # Vision Down from each eye), down to Jaw Line; above that floor the cones carve them
     "Cheek": (True, [(72, 0, -30, 24), (58, -35, -55, 22)]),
+    # temples close the eye band's side channel between Brow and Cheek behind the eye,
+    # > 55 deg off forward from the eyeball (the out sight needs 45), so no cone carves them
+    "Temple": (True, [(80, 2, 28, 14), (82, -6, 6, 15), (77, -2, -18, 15)]),
     # heavy overhanging brow, pinched down and forward at the inner ends (the scowl);
     # its underside stays above the eye band (z +11) except where the sight tunnel cuts
     "Brow": (True, [(80, -5, 40, 21), (46, -56, 34, 21), (13, -66, 13, 15)]),
@@ -404,6 +409,54 @@ def _box(t, y, z):
     return tr
 
 
+# strap slot cutter centre |x| and length: spans the side lobes' outer wall (|x| 92-101 at
+# the slot) and nothing inside |x| 75
+STRAP_X, STRAP_SPAN = 100.0, 50.0
+
+
+def _strap_slots(t, gin):
+    """Strap slots, one stadium prism (Strap Gap wide in Y, Strap Width long) placed three
+    times, all Strap Bridge ahead of the Mask Back edge so the strap goes in through the
+    slot and out the open back: a temple slot a side (cut along X through the upper lobe,
+    Strap Height above the pupils) and a crown slot (cut down through the dome on the
+    midline, Crown Height above the pupils) for the over-the-head strap."""
+    half_gap = _math(t, "MULTIPLY", (gin, "Strap Gap"), 0.5, "slot radius")
+    reach = _math(t, "MULTIPLY", (_math(t, "SUBTRACT", (gin, "Strap Width"), (gin, "Strap Gap")), 0), 0.5, "slot end centres ±z")  # fmt: skip
+    cyl = gn.node(t, "GeometryNodeMeshCylinder", Vertices=24, Depth=STRAP_SPAN)
+    gn.link(t, half_gap, 0, cyl, "Radius")
+    ends = gn.node(t, "GeometryNodeJoinGeometry")
+    for sign in (1.0, -1.0):
+        dz = gn.node(t, "ShaderNodeCombineXYZ")
+        gn.link(t, _math(t, "MULTIPLY", (reach, 0), sign), 0, dz, "Z")
+        tr = gn.node(t, "GeometryNodeTransform", Rotation=(0.0, math.pi / 2, 0.0))
+        gn.link(t, cyl, "Mesh", tr, "Geometry")
+        gn.link(t, dz, "Vector", tr, "Translation")
+        gn.link(t, tr, "Geometry", ends, "Geometry")
+    hull = gn.node(t, "GeometryNodeConvexHull")
+    gn.link(t, ends, "Geometry", hull, "Geometry")
+    y = _math(t, "SUBTRACT", (_math(t, "SUBTRACT", (gin, "Mask Back"), (gin, "Strap Bridge")), 0), (half_gap, 0), "slot centre y")  # fmt: skip
+    z = _math(t, "ADD", (gin, "Strap Height"), EYE_HEIGHT, "slot centre z")
+    slots = gn.node(t, "GeometryNodeJoinGeometry", "strap slots")
+    for x in (STRAP_X, -STRAP_X):
+        at = gn.node(t, "ShaderNodeCombineXYZ", X=x)
+        gn.link(t, y, 0, at, "Y")
+        gn.link(t, z, 0, at, "Z")
+        tr = gn.node(t, "GeometryNodeTransform")
+        gn.link(t, hull, "Convex Hull", tr, "Geometry")
+        gn.link(t, at, "Vector", tr, "Translation")
+        gn.link(t, tr, "Geometry", slots, "Geometry")
+    # crown: the prism turned about Y, so it cuts along Z and its length runs along X
+    cz = _math(t, "ADD", (gin, "Crown Height"), EYE_HEIGHT, "crown slot centre z")
+    at = gn.node(t, "ShaderNodeCombineXYZ")
+    gn.link(t, y, 0, at, "Y")
+    gn.link(t, cz, 0, at, "Z")
+    tr = gn.node(t, "GeometryNodeTransform", Rotation=(0.0, math.pi / 2, 0.0))
+    gn.link(t, hull, "Convex Hull", tr, "Geometry")
+    gn.link(t, at, "Vector", tr, "Translation")
+    gn.link(t, tr, "Geometry", slots, "Geometry")
+    return slots
+
+
 def face_group(proxy) -> bpy.types.GeometryNodeTree:
     """GN_Snarl_FaceOffsets (on Work/FaceOffsets): HeadProxy grown by Face Clear (the face
     cavity) and by Face Clear + Wall (the liner's target), joined; the second tagged
@@ -447,8 +500,10 @@ def mask_group(head_obj, faces_obj, cuts, teeth, mane) -> bpy.types.GeometryNode
     Wall, minus the face cavity (both offsets come from Work/FaceOffsets), everything
     behind Mask Back, below Lip Line forward
     of Muzzle Start (cuts through the hollow muzzle: mouth free) and below Jaw Line
-    behind it, then the eye cutters again so the sight tunnels pierce the inner wall.
-    Teeth and mane tufts are added, then a Min Wall opening removes anything thinner."""
+    behind it, then the eye cutters again so the sight tunnels pierce the inner wall,
+    and the temple and crown strap slots. Forward of Palate Back the hollow stops a Wall
+    above Lip Line, so the muzzle keeps a palate floor the teeth root in. Teeth and mane
+    tufts are added, then a Min Wall opening removes anything thinner."""
     t = gn.tree("GN_Snarl_Mask", reset=True)
     gn.input(t, "Mask Voxel Size", "FLOAT", 1.5, min=0.5, max=5.0, description="Shell SDF resolution, mm")  # fmt: skip
     gn.input(t, "Wall", "FLOAT", 2.4, min=1.6, max=6.0, description="Shell thickness, mm")
@@ -456,6 +511,12 @@ def mask_group(head_obj, faces_obj, cuts, teeth, mane) -> bpy.types.GeometryNode
     gn.input(t, "Lip Line", "FLOAT", -68.0, min=-120.0, max=0.0, description="Forward of Muzzle Start the mask ends at this Z (head-local); opens the hollow muzzle, mm")  # fmt: skip
     gn.input(t, "Muzzle Start", "FLOAT", -30.0, min=-80.0, max=0.0, description="Lip Line applies forward of this Y, Jaw Line behind it, mm")  # fmt: skip
     gn.input(t, "Jaw Line", "FLOAT", -35.0, min=-120.0, max=0.0, description="Behind Muzzle Start the mask ends at this Z (head-local), mm")  # fmt: skip
+    gn.input(t, "Palate Back", "FLOAT", -45.0, min=-120.0, max=0.0, description="The muzzle has a floor (palate, one Wall thick on Lip Line) forward of this Y; behind it the mouth is open, mm")  # fmt: skip
+    gn.input(t, "Strap Height", "FLOAT", 60.0, min=20.0, max=120.0, description="Strap slot centre above the pupils (head-local Z), mm")  # fmt: skip
+    gn.input(t, "Strap Width", "FLOAT", 25.0, min=10.0, max=40.0, description="Strap slot length: the strap's width, mm")  # fmt: skip
+    gn.input(t, "Strap Gap", "FLOAT", 4.0, min=2.0, max=8.0, description="Strap slot gap: the strap's thickness plus clearance, mm")  # fmt: skip
+    gn.input(t, "Strap Bridge", "FLOAT", 8.0, min=4.0, max=20.0, description="Wall left between the strap slot and the Mask Back edge, mm")  # fmt: skip
+    gn.input(t, "Crown Height", "FLOAT", 120.0, min=60.0, max=160.0, description="Crown strap slot centre above the pupils (head-local Z): the dome top at the back edge, mm")  # fmt: skip
     _vision_inputs(t)
     gn.input(t, "Min Wall", "FLOAT", 1.6, min=0.8, max=4.0, description="Anything thinner is removed by the finishing pass, mm")  # fmt: skip
     gn.input(t, "Finish Voxel Size", "FLOAT", 0.5, min=0.2, max=2.0, description="Finishing pass resolution (<= Min Wall / 2 to resolve it), mm")  # fmt: skip
@@ -488,8 +549,13 @@ def mask_group(head_obj, faces_obj, cuts, teeth, mane) -> bpy.types.GeometryNode
         outer = _bool(t, "UNION", (hi, "Geometry"), (liner, "Mesh"), label="outer")
     with gn.stage(t, "4 · Inner surface"):
         neg = _math(t, "MULTIPLY", (gin, "Wall"), -1.0, "-wall")
-        inner = _offset_mesh(t, (outer, "Mesh"), vox, (neg, 0), (wband, 0))
-    with gn.stage(t, "5 · Lip, jaw and back clips"):
+        hollow = _offset_mesh(t, (outer, "Mesh"), vox, (neg, 0), (wband, 0))
+        # palate: forward of Palate Back the hollow stops a Wall above Lip Line, so the Lip
+        # Line cut leaves a floor instead of opening the muzzle
+        py = _math(t, "SUBTRACT", (gin, "Palate Back"), 500.0, "palate box centre y")
+        pz = _math(t, "ADD", (_math(t, "ADD", (gin, "Lip Line"), (gin, "Wall")), 0), EYE_HEIGHT - 500.0, "palate box centre z")  # fmt: skip
+        inner = _bool(t, "DIFFERENCE", (hollow, "Mesh"), (_box(t, (py, 0), (pz, 0)), "Geometry"), label="hollow above the palate")  # fmt: skip
+    with gn.stage(t, "5 · Lip, jaw and back clips, strap slots"):
         # forward of Muzzle Start: everything below Lip Line (a flat cut through the
         # hollow muzzle leaves full-wall rims and opens it underneath)
         ly = _math(t, "SUBTRACT", (gin, "Muzzle Start"), 500.0, "lip box centre y")
@@ -501,6 +567,7 @@ def mask_group(head_obj, faces_obj, cuts, teeth, mane) -> bpy.types.GeometryNode
         jt = _box(t, (jy, 0), (jz, 0))
         by = _math(t, "ADD", (gin, "Mask Back"), 500.0, "back box centre y")
         bt = _box(t, (by, 0), EYE_HEIGHT)
+        straps = _strap_slots(t, gin)
     with gn.stage(t, "6 · Eye cutters, teeth"):
         cut = _collection_blob(t, cuts, vox, 0, 0)
         fangs = _collection_blob(t, teeth, vox, 0, 1)
@@ -508,7 +575,7 @@ def mask_group(head_obj, faces_obj, cuts, teeth, mane) -> bpy.types.GeometryNode
     with gn.stage(t, "7 · Shell, teeth, mane"):
         shell = _bool(t, "DIFFERENCE", (outer, "Mesh"), (inner, "Mesh"), face,
                       (lt, "Geometry"), (jt, "Geometry"), (bt, "Geometry"), (cut, "Geometry"),
-                      label="head - cavities")  # fmt: skip
+                      (straps, "Geometry"), label="head - cavities")  # fmt: skip
         whole = _bool(t, "UNION", (shell, "Mesh"), (fangs, "Geometry"), (tufts, "Geometry"), label="+ teeth + mane")  # fmt: skip
     with gn.stage(t, "8 · Min wall: trim what an opening by Min Wall / 2 removes"):
         # shrink by r, grow back by r + one voxel and intersect: the exact boolean surfaces
@@ -560,24 +627,27 @@ def show(mode: str) -> None:
 
 def bake_print() -> bpy.types.Object:
     """Freeze the evaluated Model/Mask (apply base params first) into Print/Mask_Print:
-    the print part, and what views render. Re-run after any change; mesh data is replaced,
-    the object kept. Leaves the viewport in `print` mode."""
+    the print part, and what views render. Coincident boolean vertices are pulled apart and
+    the mesh triangulated so the STL stays watertight (`kit.mesh.print_safe`). Re-run after
+    any change; mesh data is replaced, the object kept. Leaves the viewport in `print`
+    mode."""
     show("mask")
     mask = bpy.data.objects["Mask"]
     bpy.context.view_layer.update()
-    mesh = bpy.data.meshes.new_from_object(mask.evaluated_get(bpy.context.evaluated_depsgraph_get()))  # fmt: skip
-    mesh.name = "Mask_Print"
+    data = bpy.data.meshes.new_from_object(mask.evaluated_get(bpy.context.evaluated_depsgraph_get()))  # fmt: skip
+    data.name = "Mask_Print"
     obj = bpy.data.objects.get("Mask_Print")
     if obj is None:
-        obj = bpy.data.objects.new("Mask_Print", mesh)
+        obj = bpy.data.objects.new("Mask_Print", data)
         scene.link(obj, scene.parts())
     else:
-        old, obj.data = obj.data, mesh
+        old, obj.data = obj.data, data
         if old.users == 0:
             bpy.data.meshes.remove(old)
     obj.matrix_world = mask.matrix_world
     obj.data.materials.clear()
     for mat in mask.data.materials:
         obj.data.materials.append(mat)
+    print(f"bake_print: {mesh.print_safe(obj)}")
     show("print")
     return obj

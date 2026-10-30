@@ -2,11 +2,13 @@
 # to bpy.app.driver_namespace["build_report"] for `blend build`.
 #   fail: Mask one closed piece; each eye sees at least FOV_MIN (outward, down, up; rays
 #         from the eyeball centres); Mask over MASK_MAX_G; more than WALL_THIN_MAX of the
-#         sampled wall thicknesses under WALL_MIN.
+#         sampled wall thicknesses under WALL_MIN; a strap slot (temple or crown) closed or
+#         its bridge gone; no palate floor under the muzzle.
 import math
 
 import bmesh
 import bpy
+from kit import gn
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
@@ -16,9 +18,12 @@ EYE_Z = 420.0  # head_geo.EYE_HEIGHT
 # down (user calls, 2026-10-30: 60 -> 40 -> 30)
 FOV_MIN = {"out": 45, "down": 30, "up": 12}  # degrees per eye
 PUPIL_X, EYEBALL_Y = 31.5, 10.0  # IPD 63; eyeball centre ~10 mm behind the eye plane
-# 260 g (raised from 200, user call 2026-10-30, for the enclosed lower face), PETG g/cm3
-MASK_MAX_G, DENSITY = 260.0, 1.27
+# 280 g (200 -> 260 for the enclosed lower face, -> 280 for the palate floor, crown slot
+# and temples; user calls 2026-10-30), PETG g/cm3
+MASK_MAX_G, DENSITY = 280.0, 1.27
 WALL_MIN, WALL_THIN_MAX = 1.6, 0.005  # mm; share of samples allowed under it
+STRAP_X, STRAP_SPAN = 100.0, 50.0  # = head_geo: slot cutter centre |x| and length
+STRAP_INNER_X = STRAP_X - STRAP_SPAN / 2  # where the temple cutters end inward
 RIM_ANGLE = 0.35  # rad; a vertex whose faces turn more than this off its normal is a rim
 
 dg = bpy.context.evaluated_depsgraph_get()
@@ -97,6 +102,47 @@ for eye, x in (("L", -PUPIL_X), ("R", PUPIL_X)):
         if fov[eye][k] < lo:
             fails.append(f"FOV {eye} eye {k} {fov[eye][k]} deg (want >= {lo})")
 report["fov_deg"] = fov
+
+# strap slots: open at the centre and both end-arc centres (rays from outside to the
+# cutter's inner end: in along X for the temples, down Z for the crown), with wall in the
+# bridge behind each
+mod = next(m for m in bpy.data.objects["Mask"].modifiers if m.type == "NODES")
+sv = {k: gn.get_input(mod, f"Strap {k}") for k in ("Height", "Width", "Gap", "Bridge")}
+sy = gn.get_input(mod, "Mask Back") - sv["Bridge"] - sv["Gap"] / 2
+by = sy + sv["Gap"] / 2 + sv["Bridge"] / 2  # the bridge's middle
+sz, reach = EYE_Z + sv["Height"], (sv["Width"] - sv["Gap"]) / 2
+cz = EYE_Z + gn.get_input(mod, "Crown Height")
+
+
+def _hit(o, d, length):
+    return tree.ray_cast(Vector(o), Vector(d), length)[0] is not None
+
+
+# per slot: the ray's start (as a function of the offset along the slot's length and its y),
+# its direction and length; the slot rays must pass, the bridge ray must hit
+top = cz + STRAP_SPAN / 2
+slots = {
+    "L": (lambda s, y: (-150, y, sz + s), (1, 0, 0), 150.0 - STRAP_INNER_X),
+    "R": (lambda s, y: (150, y, sz + s), (-1, 0, 0), 150.0 - STRAP_INNER_X),
+    "crown": (lambda s, y: (s, y, top), (0, 0, -1), STRAP_SPAN),
+}
+straps = {}
+for name, (start, d, length) in slots.items():
+    shut = [s for s in (-reach, 0.0, reach) if _hit(start(s, sy), d, length)]
+    bridge = _hit(start(0.0, by), d, length)
+    straps[name] = {"open": not shut, "bridge": bridge}
+    if shut or not bridge:
+        fails.append(f"strap slot {name}: closed at {shut}, bridge {'ok' if bridge else 'missing'}")  # fmt: skip
+report["strap_slots"] = straps
+
+# palate: rays up from under the Lip Line meet the muzzle floor within a wall or two
+lip_z = EYE_Z + gn.get_input(mod, "Lip Line")
+palate_y = gn.get_input(mod, "Palate Back")
+holes = [(x, y) for x in (-15.0, 0.0, 15.0) for y in (palate_y - 15.0, -100.0)
+         if not _hit((x, y, lip_z - 1.0), (0, 0, 1), 6.0)]  # fmt: skip
+report["palate_holes"] = holes
+if holes:
+    fails.append(f"palate: no floor at (x, y) {holes}")
 bm.free()
 
 bpy.app.driver_namespace["build_report"] = {"report": report, "fails": fails, "warns": []}

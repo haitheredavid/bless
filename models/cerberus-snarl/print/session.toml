@@ -1,0 +1,27 @@
+name = "cerberus-snarl"
+created = "2026-10-30"
+intent = "Side study for cerberus-mask: the center head restyled after the Etsy 'Cerberus Statue' demon dogs (scowl brow, horns, wrinkled snarling muzzle, fangs, mane tufts) as a wearable 3D-printed half mask, enclosed to the lip line, mouth free, compact and quick to print on the P1S."
+
+[paths]                       # a print pack: the files below belong to the modelling repo
+kind = "pack"
+blend = "parts.blend"
+exports = "stl"
+out = "out"                   # bambi's: sliced files (gitignore it upstream)
+
+[source]                      # what `bambi init` read; `bambi status` compares the live spec
+repo = "blender-sessions"
+model = "cerberus-snarl"
+pack = "print"
+spec_created = "2026-10-30T17:46:18-04:00"
+spec_hash = "094ad6d9032f2e81"
+
+[slice]
+machine = "p1s_0.4"           # profiles/machine/<name>.json
+process = "0.20mm_standard"
+filament = "petg_hf"
+plate = "Textured PEI Plate"  # or Cool Plate, Engineering Plate, High Temp Plate, Supertack Plate
+orient = false                # packs arrive in print orientation; Bambu's auto-orient fights it
+arrange = true
+
+[print]
+ams_slot = 0                  # AMS tray (0-15), or -1 for external spool
