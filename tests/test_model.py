@@ -116,7 +116,11 @@ def test_params_and_variants(models_dir):
 
 def test_render_and_export_options(models_dir):
     m = models.create("cube", base=models_dir)
-    assert m.render_options() == {"framing": "fit", "scene": None}
+    assert m.render_options() == {"framing": "fit", "scene": None, "collection": None}
+    m.toml.write_text(
+        m.toml.read_text().replace("[render]", '[render]\ncollection = "Print"')
+    )
+    assert m.render_options()["collection"] == "Print"
     assert m.export_formats() == ["glb"]
     assert m.turntable_options() == {"frames": 120, "fps": 30}
     m.toml.write_text(

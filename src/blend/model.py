@@ -180,14 +180,21 @@ class Model:
     # --- outputs --------------------------------------------------------------
 
     def render_options(self) -> dict:
-        """[render] framing (fit|wide) and scene for `blend render`, with defaults."""
+        """[render] framing (fit|wide), scene and collection for the studio renders
+        (`blend render`, views, turntable), with defaults. collection renders that
+        collection instead of Model, e.g. Print when Model is too heavy to evaluate
+        headless and a baked copy lives in Print."""
         cfg = self.config.get("render", {})
         framing = cfg.get("framing", "fit")
         if framing not in FRAMINGS:
             raise ValueError(
                 f"[render] framing must be one of {', '.join(FRAMINGS)}, not {framing!r}"
             )
-        return {"framing": framing, "scene": cfg.get("scene")}
+        return {
+            "framing": framing,
+            "scene": cfg.get("scene"),
+            "collection": cfg.get("collection"),
+        }
 
     def views(self) -> list[dict]:
         """[[views]] for `blend views`: named studio shots, validated, with defaults."""

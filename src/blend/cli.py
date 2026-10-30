@@ -68,7 +68,14 @@ def _studio() -> Path:
     return path
 
 
-def _render_args(s: models.Model, framing: str | None, scene: str | None) -> list:
+def _render_args(
+    s: models.Model,
+    framing: str | None,
+    scene: str | None,
+    collection: str | None = None,
+) -> list:
+    """render_studio.py args shared by the studio renders. collection: the CLI value,
+    else [render] collection, else (nothing passed) Model."""
     try:
         opts = s.render_options()
     except ValueError as e:
@@ -81,12 +88,14 @@ def _render_args(s: models.Model, framing: str | None, scene: str | None) -> lis
         )
         raise typer.Exit(1)
     scene = scene or opts["scene"]
+    collection = collection or opts["collection"]
     return [
         "--studio",
         str(_studio()),
         "--framing",
         framing,
         *(["--scene", scene] if scene else []),
+        *(["--collection", collection] if collection else []),
     ]
 
 
@@ -559,6 +568,13 @@ def views(
     only: Annotated[
         list[str] | None, typer.Option(help="Render just these view names.")
     ] = None,
+    collection: Annotated[
+        str | None,
+        typer.Option(
+            help="Collection to render (default: [render] collection, else Model), "
+            "e.g. Print for baked parts."
+        ),
+    ] = None,
 ) -> None:
     """Render the model's [[views]] studio shots to out/views/<name>.png."""
     s = _model(ref)
@@ -578,7 +594,7 @@ def views(
         raise typer.Exit(1)
     out_dir = s.out / "views"
     for v in shots:
-        args = _render_args(s, v["framing"], None)
+        args = _render_args(s, v["framing"], None, collection)
         args += ["--azimuth", str(v["azimuth"]), "--elevation", str(v["elevation"])]
         args += ["--size", str(v["size"]), "--zoom", str(v["zoom"])]
         args += ["--upright"] if v["upright"] else []
@@ -657,7 +673,10 @@ def animate(
         str | None, typer.Option(help="Scene to animate (e.g. Assembly).")
     ] = None,
     collection: Annotated[
-        str | None, typer.Option(help="Collection to render (default Model).")
+        str | None,
+        typer.Option(
+            help="Collection to render (default: [render] collection, else Model)."
+        ),
     ] = None,
     ortho: Annotated[bool, typer.Option(help="Orthographic camera.")] = False,
     isometric: Annotated[
@@ -690,7 +709,7 @@ def animate(
         console.print(f"[red]no [[views]] named {view!r}[/red]")
         raise typer.Exit(1)
     v = shots.get(view) if view else None
-    args = _render_args(s, v["framing"] if v else None, scene)
+    args = _render_args(s, v["framing"] if v else None, scene, collection)
     if isometric:
         azimuth, elevation, ortho = 45.0 if azimuth is None else azimuth, 35.264, True
     if v:
@@ -702,7 +721,6 @@ def animate(
         args += ["--azimuth", str(azimuth)]
     if elevation is not None:
         args += ["--elevation", str(elevation)]
-    args += ["--collection", collection] if collection else []
     args += ["--ortho"] if ortho else []
     frames_dir = s.out / name
     shutil.rmtree(frames_dir, ignore_errors=True)
@@ -749,7 +767,8 @@ def variants(
         console.print(f"[red]no [[views]] named {view!r}[/red]")
         raise typer.Exit(1)
     v = shots.get(view) if view else None
-    args = _render_args(s, v["framing"] if v else None, None)
+    # variants push params into the live GN modifiers: always Model, never a bake
+    args = _render_args(s, v["framing"] if v else None, None, "Model")
     if v:
         args += ["--azimuth", str(v["azimuth"]), "--elevation", str(v["elevation"])]
         args += ["--zoom", str(v["zoom"])] + (["--upright"] if v["upright"] else [])

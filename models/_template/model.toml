@@ -16,6 +16,8 @@ formats = ["glb"]             # any of glb, fbx, obj, stl, 3mf (3mf needs an exp
 [render]                      # `blend render` studio still -> render.png
 # framing = "fit"             # fit: fill the frame; wide: show the floor around it
 # scene = "Scene"             # scene to render (default: the saved one)
+# collection = "Print"        # render/views/turntable this instead of Model (a baked copy
+                              # when Model is too heavy to evaluate headless)
 
 # [[views]]                   # `blend views` -> out/views/<name>.png; repeat per shot
 # name = "front"
