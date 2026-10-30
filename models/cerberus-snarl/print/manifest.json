@@ -3,10 +3,10 @@
   "model": "cerberus-snarl",
   "pack": "print",
   "intent": "Side study for cerberus-mask: the center head restyled after the Etsy 'Cerberus Statue' demon dogs (scowl brow, horns, wrinkled snarling muzzle, fangs, mane tufts) as a wearable 3D-printed half mask, enclosed to the lip line, mouth free, compact and quick to print on the P1S.",
-  "created": "2026-10-30T17:46:18-04:00",
+  "created": "2026-10-30T18:59:39-04:00",
   "source": {
     "repo": "blender-sessions",
-    "commit": "aefbbf9",
+    "commit": "7aa9ca6",
     "blend": "models/cerberus-snarl/model.blend"
   },
   "units": "mm",
@@ -30,10 +30,10 @@
       "name": "Mask_Print",
       "size": [
         223.13,
-        255.01,
+        240.88,
         158.4
       ],
-      "volume_cm3": 219.9,
+      "volume_cm3": 216.02,
       "manifold": true,
       "fits_bed": true,
       "flat": false,
@@ -48,8 +48,8 @@
         "why": "Mask Back is one planar cut: a real first layer, 40% less overhang than upright, strap slots print vertical; upright stood on fang tips with 1 mm Z spare"
       },
       "supports": {
-        "policy": "auto",
-        "why": "brow overhang, horns and tufts, and the lobe interiors over the open back"
+        "policy": "build-plate",
+        "why": "ledges and flat ceilings 0.2-0.8 mm above the bed at the back-cut rim, brow overhang, lobe interiors over the open back; build-plate only so no scars land on the face"
       },
       "filament": 1
     }
@@ -59,7 +59,7 @@
       "Mask_Print"
     ]
   ],
-  "total_volume_cm3": 219.9,
+  "total_volume_cm3": 216.0,
   "feedback_applied": [],
   "feedback_declined": []
 }

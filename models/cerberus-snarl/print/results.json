@@ -32,6 +32,250 @@
       "supports": false,
       "report": "out/check.json",
       "spec_hash": "094ad6d9032f2e81"
+    },
+    {
+      "id": "che-20261030-03",
+      "kind": "check",
+      "at": "2026-10-30T18:15:12-04:00",
+      "severity": "block",
+      "summary": {
+        "ok": 0,
+        "warn": 0,
+        "block": 1
+      },
+      "layer_height": 0.2,
+      "supports": false,
+      "report": "out/check.json",
+      "spec_hash": "094ad6d9032f2e81"
+    },
+    {
+      "id": "che-20261030-04",
+      "kind": "check",
+      "at": "2026-10-30T18:17:24-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.2,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "fc8c67b03f3a4ed4"
+    },
+    {
+      "id": "che-20261030-05",
+      "kind": "check",
+      "at": "2026-10-30T18:17:34-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.2,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "fc8c67b03f3a4ed4"
+    },
+    {
+      "id": "che-20261030-06",
+      "kind": "check",
+      "at": "2026-10-30T18:20:57-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.2,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "70ccf18a5cddc5be"
+    },
+    {
+      "id": "che-20261030-07",
+      "kind": "check",
+      "at": "2026-10-30T18:21:07-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.2,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "70ccf18a5cddc5be"
+    },
+    {
+      "id": "che-20261030-08",
+      "kind": "check",
+      "at": "2026-10-30T18:24:14-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.2,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "70ccf18a5cddc5be"
+    },
+    {
+      "id": "che-20261030-09",
+      "kind": "check",
+      "at": "2026-10-30T18:24:24-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.2,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "70ccf18a5cddc5be"
+    },
+    {
+      "id": "sli-20261030-01",
+      "kind": "slice",
+      "at": "2026-10-30T18:25:03-04:00",
+      "file": "out/cerberus-snarl.gcode.3mf",
+      "machine": "p1s_0.4",
+      "process": "0.20mm_standard",
+      "filaments": [
+        "petg_hf"
+      ],
+      "plate": "Textured PEI Plate",
+      "overrides": {
+        "enable_support": 1,
+        "support_type": "tree(auto)",
+        "support_on_build_plate_only": 1,
+        "support_top_z_distance": 0.2,
+        "brim_type": "no_brim"
+      },
+      "seconds": 44072,
+      "grams": 319.8,
+      "grams_per_filament": [
+        319.8
+      ],
+      "filament_changes": 0,
+      "spec_hash": "70ccf18a5cddc5be"
+    },
+    {
+      "id": "che-20261030-10",
+      "kind": "check",
+      "at": "2026-10-30T18:25:50-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.2,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "70ccf18a5cddc5be"
+    },
+    {
+      "id": "sli-20261030-02",
+      "kind": "slice",
+      "at": "2026-10-30T18:26:28-04:00",
+      "file": "out/cerberus-snarl.gcode.3mf",
+      "machine": "p1s_0.4",
+      "process": "0.20mm_standard",
+      "filaments": [
+        "insignia_petg"
+      ],
+      "plate": "Textured PEI Plate",
+      "overrides": {
+        "enable_support": 1,
+        "support_type": "tree(auto)",
+        "support_on_build_plate_only": 1,
+        "support_top_z_distance": 0.2,
+        "brim_type": "no_brim"
+      },
+      "seconds": 44865,
+      "grams": 309.7,
+      "grams_per_filament": [
+        309.7
+      ],
+      "filament_changes": 0,
+      "spec_hash": "70ccf18a5cddc5be"
+    },
+    {
+      "id": "che-20261030-11",
+      "kind": "check",
+      "at": "2026-10-30T18:26:38-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.2,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "70ccf18a5cddc5be"
+    },
+    {
+      "id": "che-20261030-12",
+      "kind": "check",
+      "at": "2026-10-30T19:00:03-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.2,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "302d12e9b84fa1b2"
+    },
+    {
+      "id": "sli-20261030-03",
+      "kind": "slice",
+      "at": "2026-10-30T19:00:40-04:00",
+      "file": "out/cerberus-snarl.gcode.3mf",
+      "machine": "p1s_0.4",
+      "process": "0.20mm_standard",
+      "filaments": [
+        "insignia_petg"
+      ],
+      "plate": "Textured PEI Plate",
+      "overrides": {
+        "enable_support": 1,
+        "support_type": "tree(auto)",
+        "support_on_build_plate_only": 1,
+        "support_top_z_distance": 0.2,
+        "brim_type": "outer_only",
+        "brim_width": 4
+      },
+      "seconds": 43903,
+      "grams": 306.6,
+      "grams_per_filament": [
+        306.6
+      ],
+      "filament_changes": 0,
+      "spec_hash": "302d12e9b84fa1b2"
+    },
+    {
+      "id": "che-20261030-13",
+      "kind": "check",
+      "at": "2026-10-30T19:00:50-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.2,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "302d12e9b84fa1b2"
     }
   ],
   "recommendations": []

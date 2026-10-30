@@ -178,6 +178,16 @@ for _, meshes, lo, hi in items:
     x += w + opts.gap
     row_h = max(row_h, d)
 
+# a layout that fits the bed is centred on it: slicing with arrange off (a part within a few
+# mm of the bed size) keeps STL coordinates, and G-code at x/y = 0 trips the edge check
+lo, hi = bounds([me for _, me in baked])
+if hi.x - lo.x <= opts.bed and hi.y - lo.y <= opts.bed:
+    move = Matrix.Translation(
+        Vector(((opts.bed - hi.x - lo.x) / 2, (opts.bed - hi.y - lo.y) / 2, 0))
+    )
+    for _, me in baked:
+        me.transform(move)
+
 parts = []
 for name, me in baked:
     lo, hi = bounds([me])

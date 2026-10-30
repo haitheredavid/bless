@@ -30,19 +30,24 @@ Temple strap slots (25 x 4 mm) at Mask Back, then print setup: upright vs split 
   - New `kit.mesh.print_safe` runs in `bake_print`: dissolve degenerates, nudge pinched vertices 0.01 mm into their own solid, triangulate BEAUTY, drop duplicate triangles and fill the holes. Result: every STL edge shared by exactly 2 triangles.
 
 ## Outcome
-- `build_all` passes in 16.6 s: one closed piece, 0 non-manifold, **279 g** (cap 280), wall p0.5 1.66 / median 2.0 (0.26% < 1.6), FOV 45/33/15, temple and crown slots open with bridges, palate present. 223.1 × 158.4 × 255.0 mm, 947k triangles.
-- `blend check --collection Print`: 1 degenerate triangle of 947k (a collinear sliver). Accepted: the STL has no open or shared edges and bambi's validity row passes.
-- Exports: `exports/cerberus-snarl.stl` / `.glb` (from the cleaned bake), `render.png` + gallery tile, `out/views/*` (5 shots, rendered before the 0.01 mm cleanup; it doesn't show).
-- Print pack `print/` (1 part, 219.9 cm³, back-down 223 × 255 × 158, fits the bed), `bambi init --force`. bambi plan:
-  - **block** supports: flat ceilings and shallow overhangs 0.2–0.8 mm above the bed (73 spots); `[slice]` supports have to be on, or orient differently;
-  - warn: walls < 0.8 mm at three heights (~1.5 mm² each), and a small/tall footprint (h/√A 5.1), so add a brim;
-  - no recommendations yet (`blend print-results`); not sliced.
-- Speckle: version `e29f9c01df` of model `cerberus-snarl` (`b27f7e3343`, project `de2b7457ae`), publishing `Print/Mask_Print`; recorded on step 45. `speckle.publish` defaults to Model, which is empty in print mode, so pass `objects=[Mask_Print]`. The 947k-triangle send runs past the 30 s MCP timeout, so read the id from `driver_namespace` afterwards.
+- Final, after step 46: `build_all` ok, one closed piece, 0 non-manifold, **274 g** (cap 280), wall p0.5 1.65 / median 2.0, FOV 45/33/15, temple and crown slots open with bridges, palate present. **223.1 × 158.4 × 240.9 mm**, 933k triangles. At the first wrap: 279 g, 255.0 mm tall.
+- `blend check --collection Print`: 2 degenerate triangles of 933k (collinear slivers). Accepted: bambi reads the pack STL as watertight.
+- Exports, `render.png`, the gallery tile and `out/views/*` were re-rendered after step 46. `blend print-results`: no recommendations; the latest slice is `sli-20261030-03` (12 h 12 m, 306.6 g, the current pack).
+- Bambu Studio warned about floating parts. All 12 islands bambi lists (2–15 mm², z 1–155) have tree-support extrusions under them in the G-code, so the warning was left as is.
+- First pack (before step 46), 219.9 cm³, back-down 223 × 255 × 158. bambi blocked on supports: 73 ledges and flat ceilings 0.2–0.8 mm above the bed. Remaining warnings: walls < 0.8 mm at three heights (~1.5 mm² each) and a tall footprint (h/√A 5.1).
+- Speckle: model `cerberus-snarl` (`b27f7e3343`, project `de2b7457ae`), publishing `Print/Mask_Print`. Version `e29f9c01df` was step 45; **`5599e1c194`** is step 46, the smaller horns. `speckle.publish` defaults to Model, which is empty in print mode, so pass `objects=[Mask_Print]`. The ~940k-triangle send runs past the 30 s MCP timeout, so read the id from `driver_namespace` afterwards.
 - Still open on the side: the sight window itself and the flat inner cone face beside the muzzle. The down sight needs them.
 - Out FOV sits exactly on its 45° limit: moving the temple blobs forward will fail the check.
-- The overhang figures in `[print] orientation` predate the palate and temples.
+- Print prep (after the wrap):
+  - The spec's `supports = "auto"` kept the profile's supports-off, which was the block. It's now `build-plate`.
+  - At 255 of 256, Bambu's arrange refused the part. With arrange off, the CLI sliced it, but Bambu Studio's upload flagged G-code beyond the plate.
+  - `print-pack` now centres a layout that fits the bed.
+  - **Step 46**: horns 0.88x about the root and 0.9x radius, tips +160 → +147, height span 255.0 → 240.9 mm. `build_all` ok: 274 g, wall p0.5 1.65, FOV 45/33/15, slots open, palate present.
+  - Slice: `insignia_petg` in AMS slot 3, tree supports on the build plate only, 4 mm outer brim, arrange off. 12 h 12 m, 306.6 g.
+  - Measured from the G-code, every print feature sits inside X 15.7–241.6 / Y 5.8–246.6, with nothing in the 18 × 28 corner.
+  - Opened in Bambu Studio for a cloud send.
 
 ## Next
-- `/skill:print models/cerberus-snarl`: clear the supports block (turn supports on in `[slice]`, or `/skill:print-orient`) and add a brim, then slice. If the 255 mm span trips the exclusion zones, switch to upright (`rotate` off) or split at the brow.
+- Send from Bambu Studio (Print plate, filament mapped to AMS slot 3), then `/skill:print-log` with the outcome.
 - Wear test the strap harness (temple + crown) on the first print.
 - Add-on upgrade: `just addon` (protocol 13 → 15) so `look` works again.

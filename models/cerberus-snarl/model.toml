@@ -63,7 +63,7 @@ collection = "Print"          # what gets baked (Model if you don't split parts)
 bed = 256                     # mm, square (Bambu Lab P1S)
 printer = "Bambu Lab P1S"
 material = "PETG"             # checks.py weighs at 1.27 g/cm3
-orientation = "back-down: the planar Mask Back cut on the bed, face up (223 x 255 footprint, 158 tall); 200 cm2 overhang vs 347 upright"
+orientation = "back-down: the planar Mask Back cut on the bed, face up (223 x 241 footprint, 158 tall); 200 cm2 overhang vs 347 upright"
 hardware = ["25 mm elastic strap, ~600 mm (round the back)", "25 mm strap, ~350 mm (crown, over the head)", "4 strap fasteners (sew, rivet or buckle)"]
 assembly = [
     "Thread each end of the back strap in through a temple slot and out the open back of the upper lobe, round the 8 mm bridge; fasten it back on itself",
@@ -76,8 +76,8 @@ assembly = [
 match = "Mask_Print"
 rotate = [-90, 0, 0]          # +Y (Mask Back plane) -> -Z: back cut on the bed
 orientation_why = "Mask Back is one planar cut: a real first layer, 40% less overhang than upright, strap slots print vertical; upright stood on fang tips with 1 mm Z spare"
-supports = "auto"
-supports_why = "brow overhang, horns and tufts, and the lobe interiors over the open back"
+supports = "build-plate"     # "auto" keeps the profile's choice, and 0.20mm_standard has supports off
+supports_why = "ledges and flat ceilings 0.2-0.8 mm above the bed at the back-cut rim, brow overhang, lobe interiors over the open back; build-plate only so no scars land on the face"
 
 # [[print.part]]              # per-part intent; fnmatch `match`, later entries win key by key
 # match = "Piece_*"

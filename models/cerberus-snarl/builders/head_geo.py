@@ -47,8 +47,10 @@ HEAD = {
     "Nose": (True, [(9, -130, -22, 14), (11, -138, -31, 12)]),
     "Flews": (True, [(48, -35, -65, 19), (40, -80, -78, 16), (24, -112, -72, 12)]),
     # horns and ears stay forward of Mask Back (y 10) so the cut leaves them whole
-    "Horn": (True, [(46, -18, 52, 16), (64, -12, 84, 12), (72, -4, 116, 8),
-                    (66, 0, 144, 5), (54, 2, 160, 3.2)]),
+    # 0.88x about the root, 0.9x radius (2026-10-30): the tips set the back-down print's
+    # Y span, 255 of 256 failed Bambu's upload edge check
+    "Horn": (True, [(46, -18, 52, 16), (61.8, -12.7, 80.2, 10.8), (68.9, -5.7, 108.3, 7.2),
+                    (63.6, -2.2, 133, 4.5), (53, -0.4, 147, 2.9)]),
     "Ear": (True, [(74, -8, 46, 13), (90, -2, 76, 7), (98, 0, 98, 3)]),
     # ridge centres sit just under the Muzzle's top surface (z + r) so they stand proud
     "Snarl_1": (False, [(-30, -58, 4, 5.5), (0, -62, 21, 6.5), (30, -58, 4, 5.5)]),

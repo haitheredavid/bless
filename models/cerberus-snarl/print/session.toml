@@ -12,16 +12,24 @@ out = "out"                   # bambi's: sliced files (gitignore it upstream)
 repo = "blender-sessions"
 model = "cerberus-snarl"
 pack = "print"
-spec_created = "2026-10-30T17:46:18-04:00"
-spec_hash = "094ad6d9032f2e81"
+spec_created = "2026-10-30T18:59:39-04:00"
+spec_hash = "302d12e9b84fa1b2"
 
 [slice]
 machine = "p1s_0.4"           # profiles/machine/<name>.json
 process = "0.20mm_standard"
-filament = "petg_hf"
+filament = "insignia_petg"    # the PETG loaded in AMS slot 3
 plate = "Textured PEI Plate"  # or Cool Plate, Engineering Plate, High Temp Plate, Supertack Plate
 orient = false                # packs arrive in print orientation; Bambu's auto-orient fights it
-arrange = true
+arrange = false               # the pack is centred on the bed (241 mm span); keep it there
+
+[slice.overrides]             # supports = 'build-plate' from the spec
+enable_support = 1
+support_type = "tree(auto)"   # smaller footprint than normal(auto); stays inside the brim
+support_on_build_plate_only = 1
+support_top_z_distance = 0.2  # PETG: an easier release
+brim_type = "outer_only"      # 969 mm² footprint, h/√A 5.1
+brim_width = 4                # 7.5 mm to the bed edge in Y
 
 [print]
-ams_slot = 0                  # AMS tray (0-15), or -1 for external spool
+ams_slot = 3                  # AMS tray (0-15), or -1 for external spool
