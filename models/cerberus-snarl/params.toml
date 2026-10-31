@@ -28,8 +28,29 @@
 "Min Wall Pass" = true
 "Finish Voxel Size" = 0.3     # resolves the Wall - Min Wall = 0.4 mm core (0.5 broke it into holes)
 
+# Side heads (GN_Snarl_SideHead on Model/SideHead_L/R): solid, slicer-filled, quick prints
+"Side Scale" = 0.5            # of the centre head; 0.6 was 930 cm3 / 256 mm tall (left)
+"Side Voxel Size" = 1.2
+"Side Fillet" = 8
+"Side Smooth" = 2
+"Plate Width" = 60.0          # clip plate across the strap
+"Plate Length" = 100.0        # along the strap (front-back over the shoulder)
+"Plate Thickness" = 5.0
+"Clip Strap Width" = 25.0
+"Clip Strap Gap" = 4.0
+"Clip Bridge" = 8.0
+"Pauldron" = false            # true: head on the shoulder like armour, no neck or plate
+"Shoulder Clear" = 3.0        # pauldron gap to HeadProxy (padding)
+"Shoulder Voxel Size" = 2.0
+
 # Quick live iteration (~3 s a step instead of ~10): skip the thin-wall trim, coarser shell.
 # kit.params.apply("preview") while sculpting; apply base before checks, views or build.
 [variants.preview]
 "Min Wall Pass" = false
 "Mask Voxel Size" = 1.5
+
+# Side heads as pauldrons: heads sunk over the shoulder caps (CTL_PauldronPose_L/R), the
+# shoulder carved out of their underside; bigger since there's no neck to print.
+[variants.pauldron]
+"Pauldron" = true
+"Side Scale" = 0.65

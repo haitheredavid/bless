@@ -23,6 +23,7 @@ Style read from the reference (fleshed head, not a skull):
 - Strap harness for a 25 mm strap, slots 25 × 4 mm with an 8 mm bridge to Mask Back; the strap goes in through the slot and out the open back:
   - temple slot a side in the upper lobe, 60 mm above the pupils (the cheek lobe sits over the ear), for the strap round the back of the head;
   - crown slot on the midline through the dome top (120 above the pupils), for the over-the-head strap that stops the muzzle tipping.
+- **Side heads** (added 2026-10-30): two shoulder clip-on heads, each one print with the clip plate on the bed. They share the centre head's blobs at `Side Scale` 0.5, solid (slicer-filled), without wearer features. Poses are uneven: left rears up and out, right lunges low and forward, on swan-arched necks. The plate takes a 25 mm strap through two 25 × 4 slots. Target ≤ 4 h per head on the P1S, and each fits the 256 bed.
 
 ## Plan
 Same technique as `cerberus-mask` (SDF blob union in Geometry Nodes, curve radius = thickness), started fresh:
