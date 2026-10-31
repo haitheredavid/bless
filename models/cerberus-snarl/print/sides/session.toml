@@ -1,0 +1,34 @@
+name = "cerberus-snarl-sides"
+created = "2026-10-31"
+intent = "Both side heads for cerberus-snarl on one plate: small solid snarl heads (0.35 of the centre head) glued to the mask's upper side lobes; each back is a saddle carved from the mask's own surface."
+
+[paths]                       # a print pack: the files below belong to the modelling repo
+kind = "pack"
+blend = "parts.blend"
+exports = "stl"
+out = "out"                   # bambi's: sliced files (gitignore it upstream)
+
+[source]                      # what `bambi init` read; `bambi status` compares the live spec
+repo = "blender-sessions"
+model = "cerberus-snarl"
+pack = "sides"
+spec_created = "2026-10-31T15:44:29-04:00"
+spec_hash = "bb10435302c52af9"
+
+[slice]
+machine = "p1s_0.4"           # profiles/machine/<name>.json
+process = "0.28mm_extra_draft"  # PETG 12 s min layer time floors 0.20 mm
+filament = "insignia_petg"    # the PETG loaded in AMS slot 3
+plate = "Textured PEI Plate"  # or Cool Plate, Engineering Plate, High Temp Plate, Supertack Plate
+orient = false                # packs arrive in print orientation; Bambu's auto-orient fights it
+arrange = false               # print-pack lays the parts out and centres them
+
+[slice.overrides]             # supports = 'build-plate' from the spec
+enable_support = 1
+support_type = "tree(auto)"   # smaller footprint and quicker than normal(auto)
+support_top_z_distance = 0.2  # PETG: an easier release
+sparse_infill_pattern = "lightning"  # solid decorative heads: infill only under the top skins
+support_on_build_plate_only = 1
+
+[print]
+ams_slot = 3                  # AMS tray (0-15), or -1 for external spool

@@ -79,6 +79,61 @@ orientation_why = "Mask Back is one planar cut: a real first layer, 40% less ove
 supports = "build-plate"     # "auto" keeps the profile's choice, and 0.20mm_standard has supports off
 supports_why = "ledges and flat ceilings 0.2-0.8 mm above the bed at the back-cut rim, brow overhang, lobe interiors over the open back; build-plate only so no scars land on the face"
 
+# Side heads, head only, glued to the mask's side lobes (2026-10-31). The bakes are already
+# in print orientation (side_geo.bake_sides): glue saddle down, nose up.
+#   Sides   both on one plate: `blend print-pack cerberus-snarl --collection Sides`
+#           -> print/sides/ (2 h 59 m vs 2 x 1 h 49 m: the min layer time is shared; the
+#           user accepted the ~3 h run, 2026-10-31)
+#   Side_L / Side_R   one head each, <= 2 h -> print/side_l|side_r/
+[print.Sides]
+intent = "Both side heads for cerberus-snarl on one plate: small solid snarl heads (0.35 of the centre head) glued to the mask's upper side lobes; each back is a saddle carved from the mask's own surface."
+orientation = "glue saddles down, noses up (baked in print orientation)"
+hardware = ["2-part epoxy (5-minute or slower), for PETG"]
+assembly = [
+    "SideHead_L goes on the mask's left lobe (wearer's left, +X), SideHead_R on the right; each saddle only seats in one place",
+    "Scuff each saddle and its lobe (below the temple strap slot) with 120-grit, wipe with isopropyl",
+    "Dry-fit: the head turned ~70 deg outward, level",
+    "Epoxy the saddle, press it on and hold or tape it until set; keep the strap slot clear",
+]
+
+[[print.Sides.part]]
+match = "SideHead_*_Print"
+orientation_why = "the saddle is the only broad face and is the back of the skull: nose-up sliced 2h52 vs 3h16 upright (Side Scale 0.5)"
+supports = "build-plate"
+supports_why = "the concave saddle, brow, jaw and fangs overhang; the saddle's support scars are glue-filled"
+
+[print.Side_L]
+intent = "Left side head for cerberus-snarl: a small solid snarl head (0.35 of the centre head) glued to the mask's left upper side lobe; its back is a saddle carved from the mask's own surface. One print of 2 h at most."
+orientation = "glue saddle down, nose up (baked in print orientation)"
+hardware = ["2-part epoxy (5-minute or slower), for PETG"]
+assembly = [
+    "Scuff the saddle and the mask's left upper side lobe (below the temple strap slot) with 120-grit, wipe with isopropyl",
+    "Dry-fit: the saddle only seats in one place, the head turned ~60 deg outward, nose slightly up",
+    "Epoxy the saddle, press it on and hold or tape it until set; keep the strap slot clear",
+]
+
+[[print.Side_L.part]]
+match = "SideHead_*_Print"
+orientation_why = "the saddle is the only broad face and is the back of the skull: nose-up sliced 2h52 vs 3h16 upright (Side Scale 0.5)"
+supports = "build-plate"
+supports_why = "the concave saddle, brow, jaw and fangs overhang; the saddle's support scars are glue-filled"
+
+[print.Side_R]
+intent = "Right side head for cerberus-snarl: a small solid snarl head (0.35 of the centre head) glued to the mask's right upper side lobe; its back is a saddle carved from the mask's own surface. One print of 2 h at most."
+orientation = "glue saddle down, nose up (baked in print orientation)"
+hardware = ["2-part epoxy (5-minute or slower), for PETG"]
+assembly = [
+    "Scuff the saddle and the mask's right upper side lobe (below the temple strap slot) with 120-grit, wipe with isopropyl",
+    "Dry-fit: the saddle only seats in one place, the head turned ~60 deg outward, nose slightly up",
+    "Epoxy the saddle, press it on and hold or tape it until set; keep the strap slot clear",
+]
+
+[[print.Side_R.part]]
+match = "SideHead_*_Print"
+orientation_why = "the saddle is the only broad face and is the back of the skull: nose-up sliced 2h52 vs 3h16 upright (Side Scale 0.5)"
+supports = "build-plate"
+supports_why = "the concave saddle, brow, jaw and fangs overhang; the saddle's support scars are glue-filled"
+
 # [[print.part]]              # per-part intent; fnmatch `match`, later entries win key by key
 # match = "Piece_*"
 # supports = "none"           # none | auto | build-plate | everywhere

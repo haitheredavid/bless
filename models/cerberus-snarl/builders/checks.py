@@ -3,7 +3,9 @@
 #   fail: Mask one closed piece; each eye sees at least FOV_MIN (outward, down, up; rays
 #         from the eyeball centres); Mask over MASK_MAX_G; more than WALL_THIN_MAX of the
 #         sampled wall thicknesses under WALL_MIN; a strap slot (temple or crown) closed or
-#         its bridge gone; no palate floor under the muzzle.
+#         its bridge gone; no palate floor under the muzzle; a baked side head not one
+#         closed piece, or (Head Only) its glue saddle under GLUE_MIN_MM2 on the mask or
+#         within SLOT_MARGIN of the temple slot, or the head cutting the outward sight.
 import math
 
 import bmesh
@@ -40,19 +42,25 @@ bm.from_mesh(ev.data)
 bm.transform(obj.matrix_world)
 bm.normal_update()
 
-# one closed piece
-seen, pieces = set(), 0
-for f in bm.faces:
-    if f.index in seen:
-        continue
-    pieces += 1
-    stack = [f]
-    while stack:
-        x = stack.pop()
-        if x.index in seen:
+
+def _pieces(bm) -> int:
+    seen, n = set(), 0
+    for f in bm.faces:
+        if f.index in seen:
             continue
-        seen.add(x.index)
-        stack += [g for e in x.edges for g in e.link_faces if g.index not in seen]
+        n += 1
+        stack = [f]
+        while stack:
+            x = stack.pop()
+            if x.index in seen:
+                continue
+            seen.add(x.index)
+            stack += [g for e in x.edges for g in e.link_faces if g.index not in seen]
+    return n
+
+
+# one closed piece
+pieces = _pieces(bm)
 open_edges = sum(1 for e in bm.edges if not e.is_manifold)
 report["pieces"], report["non_manifold"] = pieces, open_edges
 if pieces != 1 or open_edges:
@@ -144,6 +152,74 @@ report["palate_holes"] = holes
 if holes:
     fails.append(f"palate: no floor at (x, y) {holes}")
 bm.free()
+
+# side heads (Side_<s>/SideHead_<s>_Print, side_geo.bake_sides): each its own print.
+# Head Only: glued to the mask (the live Model/SideHead_<s> sits on it), so its saddle must
+# meet the mask over GLUE_MIN_MM2 (faces within GLUE_GAP of the mask surface) and stay
+# SLOT_MARGIN clear of the temple strap slot's mouth, and the head must not cut the
+# outward sight below what the mask allows (or FOV_MIN out) at any eye elevation within
+# +-SIGHT_EL deg (it may sit where the mask already blocks)
+GLUE_MIN_MM2, GLUE_GAP = 600.0, 0.3
+SIGHT_EL, SLOT_MARGIN = 20, 3.0
+side_mod = bpy.data.objects["SideHead_L"].modifiers["SideHead"]
+head_only = gn.get_input(side_mod, "Head Only") and not gn.get_input(side_mod, "Pauldron")
+
+
+def _out_fan(trees, eye, sign, el):
+    """Degrees outward from straight ahead until a ray at elevation el hits any tree."""
+    ce, se = math.cos(math.radians(el)), math.sin(math.radians(el))
+    for a in range(120):
+        d = Vector((sign * math.sin(math.radians(a)) * ce, -math.cos(math.radians(a)) * ce, se))  # fmt: skip
+        if any(t.ray_cast(eye, d, 400.0)[0] is not None for t in trees):
+            return a
+    return 120
+
+
+for s, sign in (("L", 1.0), ("R", -1.0)):
+    part = bpy.data.objects.get(f"SideHead_{s}_Print")
+    if part is None:
+        fails.append(f"SideHead_{s}_Print missing: run side_geo.bake_sides()")
+        continue
+    sb = bmesh.new()
+    sb.from_mesh(part.data)
+    side = {"pieces": _pieces(sb), "non_manifold": sum(1 for e in sb.edges if not e.is_manifold),
+            "cm3": round(abs(sb.calc_volume()) / 1000, 1)}  # fmt: skip
+    sb.free()
+    if side["pieces"] != 1 or side["non_manifold"]:
+        fails.append(f"SideHead_{s}_Print is {side['pieces']} pieces, {side['non_manifold']} non-manifold edges (want 1, 0)")  # fmt: skip
+    if head_only:
+        host = bpy.data.objects[f"SideHead_{s}"]
+        hidden, host.hide_viewport = host.hide_viewport, False
+        bpy.context.view_layer.update()
+        ev = host.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        hb = bmesh.new()
+        hb.from_mesh(ev.data)
+        hb.transform(host.matrix_world)
+        host.hide_viewport = hidden
+        glue = [f for f in hb.faces if tree.find_nearest(f.calc_center_median(), GLUE_GAP)[0] is not None]  # fmt: skip
+        area = sum(f.calc_area() for f in glue)
+        # the saddle's top where it crosses the slot's mouth (slot gap plus the bridge
+        # behind it, where the strap turns back)
+        mouth = [f.calc_center_median().z for f in glue
+                 if sy - sv["Gap"] / 2 - SLOT_MARGIN <= f.calc_center_median().y <= sy + sv["Gap"] / 2 + sv["Bridge"]]  # fmt: skip
+        slot_clear = round(sz - sv["Width"] / 2 - max(mouth), 1) if mouth else None
+        htree = BVHTree.FromBMesh(hb)
+        hb.free()
+        eye = Vector((sign * PUPIL_X, EYEBALL_Y, EYE_Z))
+        lost = {}
+        for el in range(-SIGHT_EL, SIGHT_EL + 1, 5):
+            bare = _out_fan([tree], eye, sign, el)
+            withh = _out_fan([tree, htree], eye, sign, el)
+            if withh < min(bare, FOV_MIN["out"]):
+                lost[el] = (bare, withh)
+        side.update({"glue_mm2": round(area), "slot_clear_mm": slot_clear, "sight_lost": lost})
+        if area < GLUE_MIN_MM2:
+            fails.append(f"SideHead_{s} glue saddle {area:.0f} mm2 on the mask (want >= {GLUE_MIN_MM2:.0f}: sink CTL_MountPose_{s} further)")  # fmt: skip
+        if slot_clear is not None and slot_clear < SLOT_MARGIN:
+            fails.append(f"SideHead_{s} saddle {slot_clear} mm under the temple slot (want >= {SLOT_MARGIN}: the strap can't get in)")  # fmt: skip
+        if lost:
+            fails.append(f"SideHead_{s} cuts the outward sight, (elevation: (mask, with head) deg) {lost}")  # fmt: skip
+    report[f"side_{s}"] = side
 
 bpy.app.driver_namespace["build_report"] = {"report": report, "fails": fails, "warns": []}
 print(f"checks: {report}")

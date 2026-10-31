@@ -1,0 +1,64 @@
+{
+  "schema": "print-spec/1",
+  "model": "cerberus-snarl",
+  "pack": "side_r",
+  "intent": "Right side head for cerberus-snarl: a small solid snarl head (0.35 of the centre head) glued to the mask's right upper side lobe; its back is a saddle carved from the mask's own surface. One print of 2 h at most.",
+  "created": "2026-10-31T15:32:14-04:00",
+  "source": {
+    "repo": "blender-sessions",
+    "commit": "347b6f3",
+    "blend": "models/cerberus-snarl/model.blend"
+  },
+  "units": "mm",
+  "blend": "models/cerberus-snarl/print/side_r/parts.blend",
+  "stl_dir": "models/cerberus-snarl/print/side_r/stl",
+  "printer": "Bambu Lab P1S",
+  "bed_mm": 256.0,
+  "material": "PETG",
+  "orientation": "glue saddle down, nose up (baked in print orientation)",
+  "hardware": [
+    "2-part epoxy (5-minute or slower), for PETG"
+  ],
+  "assembly": [
+    "Scuff the saddle and the mask's right upper side lobe (below the temple strap slot) with 120-grit, wipe with isopropyl",
+    "Dry-fit: the saddle only seats in one place, the head turned ~60 deg outward, nose slightly up",
+    "Epoxy the saddle, press it on and hold or tape it until set; keep the strap slot clear"
+  ],
+  "parts": [
+    {
+      "name": "SideHead_R_Print",
+      "size": [
+        71.3,
+        76.79,
+        85.05
+      ],
+      "volume_cm3": 132.85,
+      "manifold": true,
+      "fits_bed": true,
+      "flat": false,
+      "stl": "stl/SideHead_R_Print.stl",
+      "orientation": {
+        "mode": "as-modelled",
+        "rotate_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "why": "the saddle is the only broad face and is the back of the skull: nose-up sliced 2h52 vs 3h16 upright (Side Scale 0.5)"
+      },
+      "supports": {
+        "policy": "build-plate",
+        "why": "the concave saddle, brow, jaw and fangs overhang; the saddle's support scars are glue-filled"
+      },
+      "filament": 1
+    }
+  ],
+  "plates_suggested": [
+    [
+      "SideHead_R_Print"
+    ]
+  ],
+  "total_volume_cm3": 132.8,
+  "feedback_applied": [],
+  "feedback_declined": []
+}

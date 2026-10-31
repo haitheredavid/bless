@@ -1,0 +1,93 @@
+{
+  "schema": "print-spec/1",
+  "model": "cerberus-snarl",
+  "pack": "sides",
+  "intent": "Both side heads for cerberus-snarl on one plate: small solid snarl heads (0.35 of the centre head) glued to the mask's upper side lobes; each back is a saddle carved from the mask's own surface.",
+  "created": "2026-10-31T15:44:29-04:00",
+  "source": {
+    "repo": "blender-sessions",
+    "commit": "347b6f3",
+    "blend": "models/cerberus-snarl/model.blend"
+  },
+  "units": "mm",
+  "blend": "models/cerberus-snarl/print/sides/parts.blend",
+  "stl_dir": "models/cerberus-snarl/print/sides/stl",
+  "printer": "Bambu Lab P1S",
+  "bed_mm": 256.0,
+  "material": "PETG",
+  "orientation": "glue saddles down, noses up (baked in print orientation)",
+  "hardware": [
+    "2-part epoxy (5-minute or slower), for PETG"
+  ],
+  "assembly": [
+    "SideHead_L goes on the mask's left lobe (wearer's left, +X), SideHead_R on the right; each saddle only seats in one place",
+    "Scuff each saddle and its lobe (below the temple strap slot) with 120-grit, wipe with isopropyl",
+    "Dry-fit: the head turned ~70 deg outward, level",
+    "Epoxy the saddle, press it on and hold or tape it until set; keep the strap slot clear"
+  ],
+  "parts": [
+    {
+      "name": "SideHead_L_Print",
+      "size": [
+        71.26,
+        76.77,
+        85.05
+      ],
+      "volume_cm3": 132.88,
+      "manifold": true,
+      "fits_bed": true,
+      "flat": false,
+      "stl": "stl/SideHead_L_Print.stl",
+      "orientation": {
+        "mode": "as-modelled",
+        "rotate_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "why": "the saddle is the only broad face and is the back of the skull: nose-up sliced 2h52 vs 3h16 upright (Side Scale 0.5)"
+      },
+      "supports": {
+        "policy": "build-plate",
+        "why": "the concave saddle, brow, jaw and fangs overhang; the saddle's support scars are glue-filled"
+      },
+      "filament": 1
+    },
+    {
+      "name": "SideHead_R_Print",
+      "size": [
+        71.3,
+        76.79,
+        85.05
+      ],
+      "volume_cm3": 132.85,
+      "manifold": true,
+      "fits_bed": true,
+      "flat": false,
+      "stl": "stl/SideHead_R_Print.stl",
+      "orientation": {
+        "mode": "as-modelled",
+        "rotate_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "why": "the saddle is the only broad face and is the back of the skull: nose-up sliced 2h52 vs 3h16 upright (Side Scale 0.5)"
+      },
+      "supports": {
+        "policy": "build-plate",
+        "why": "the concave saddle, brow, jaw and fangs overhang; the saddle's support scars are glue-filled"
+      },
+      "filament": 1
+    }
+  ],
+  "plates_suggested": [
+    [
+      "SideHead_R_Print",
+      "SideHead_L_Print"
+    ]
+  ],
+  "total_volume_cm3": 265.7,
+  "feedback_applied": [],
+  "feedback_declined": []
+}

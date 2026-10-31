@@ -28,11 +28,18 @@
 "Min Wall Pass" = true
 "Finish Voxel Size" = 0.3     # resolves the Wall - Min Wall = 0.4 mm core (0.5 broke it into holes)
 
-# Side heads (GN_Snarl_SideHead on Model/SideHead_L/R): solid, slicer-filled, quick prints
-"Side Scale" = 0.5            # of the centre head; 0.6 was 930 cm3 / 256 mm tall (left)
-"Side Voxel Size" = 1.2
-"Side Fillet" = 8
-"Side Smooth" = 2
+# Side heads (GN_Snarl_SideHead on Model/SideHead_L/R): solid, slicer-filled, quick prints.
+# Head only (2026-10-31): each print <= 2 h (user's cap). The neck was ~1.3 h of the 7.5 h
+# necked part; PETG's 12 s minimum layer time floors the rest, so the head shrank too.
+# Nose-up on its back, 0.28 draft + lightning: 0.5 2h52, 0.4 2h04, 0.35 1h44. Glued to the
+# mask's side lobes (CTL_MountPose_L/R): the mask is carved out of the back (a saddle).
+"Head Only" = true
+"Mount Back" = 95.0           # back-of-skull cut, sunk ~5 mm under the lobe so the carve
+                              # replaces it with a full saddle; skull ends ~126
+"Side Scale" = 0.35           # of the centre head: ~72 x 79 x 91 mm
+"Side Voxel Size" = 0.85      # 1.2 at 0.5, scaled with the head; Fillet/Smooth count voxels
+"Side Fillet" = 11
+"Side Smooth" = 3
 "Plate Width" = 60.0          # clip plate across the strap
 "Plate Length" = 100.0        # along the strap (front-back over the shoulder)
 "Plate Thickness" = 5.0
@@ -54,3 +61,14 @@
 [variants.pauldron]
 "Pauldron" = true
 "Side Scale" = 0.65
+"Side Voxel Size" = 1.2
+"Side Fillet" = 8
+"Side Smooth" = 2
+
+# Side heads on swan necks and a slotted clip plate (2026-10-30): ~7.5 h each at 0.20 mm
+[variants.necked]
+"Head Only" = false
+"Side Scale" = 0.5
+"Side Voxel Size" = 1.2
+"Side Fillet" = 8
+"Side Smooth" = 2

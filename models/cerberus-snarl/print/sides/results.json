@@ -1,0 +1,49 @@
+{
+  "schema": "print-results/1",
+  "model": "cerberus-snarl",
+  "pack": "sides",
+  "runs": [
+    {
+      "id": "che-20261031-01",
+      "kind": "check",
+      "at": "2026-10-31T15:44:36-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 2,
+        "block": 0
+      },
+      "layer_height": 0.28,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "bb10435302c52af9"
+    },
+    {
+      "id": "sli-20261031-01",
+      "kind": "slice",
+      "at": "2026-10-31T15:44:42-04:00",
+      "file": "out/cerberus-snarl-sides.gcode.3mf",
+      "machine": "p1s_0.4",
+      "process": "0.28mm_extra_draft",
+      "filaments": [
+        "insignia_petg"
+      ],
+      "plate": "Textured PEI Plate",
+      "overrides": {
+        "enable_support": 1,
+        "support_type": "tree(auto)",
+        "support_top_z_distance": 0.2,
+        "sparse_infill_pattern": "lightning",
+        "support_on_build_plate_only": 1
+      },
+      "seconds": 10742,
+      "grams": 59.5,
+      "grams_per_filament": [
+        59.5
+      ],
+      "filament_changes": 0,
+      "spec_hash": "bb10435302c52af9"
+    }
+  ],
+  "recommendations": []
+}

@@ -276,6 +276,20 @@
       "supports": true,
       "report": "out/check.json",
       "spec_hash": "302d12e9b84fa1b2"
+    },
+    {
+      "id": "pri-20261031-01",
+      "kind": "print",
+      "at": "2026-10-31T14:47:06-04:00",
+      "slice": "sli-20261030-03",
+      "outcome": "ok",
+      "failures": [
+        {
+          "part": "Mask_Print",
+          "note": "Printed fine, good overall quality (insignia PETG, tree supports, back-down). Rough surface around the brow openings (sight holes): overhang/support contact there. User's remaining comments are on the mask design, not printability."
+        }
+      ],
+      "note": "Printed fine, good overall quality (insignia PETG, tree supports, back-down). Rough surface around the brow openings (sight holes): overhang/support contact there. User's remaining comments are on the mask design, not printability."
     }
   ],
   "recommendations": []

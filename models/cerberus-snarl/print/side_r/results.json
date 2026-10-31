@@ -1,0 +1,171 @@
+{
+  "schema": "print-results/1",
+  "model": "cerberus-snarl",
+  "pack": "side_r",
+  "runs": [
+    {
+      "id": "sli-20261031-01",
+      "kind": "slice",
+      "at": "2026-10-31T14:49:57-04:00",
+      "file": "out/cerberus-snarl-side_r.gcode.3mf",
+      "machine": "p1s_0.4",
+      "process": "0.20mm_standard",
+      "filaments": [
+        "insignia_petg"
+      ],
+      "plate": "Textured PEI Plate",
+      "overrides": {
+        "enable_support": 1,
+        "support_type": "tree(auto)",
+        "support_top_z_distance": 0.2,
+        "support_on_build_plate_only": 1
+      },
+      "seconds": 26153,
+      "grams": 223.7,
+      "grams_per_filament": [
+        223.7
+      ],
+      "filament_changes": 0,
+      "spec_hash": "ad87ac8ae18dbb12"
+    },
+    {
+      "id": "sli-20261031-02",
+      "kind": "slice",
+      "at": "2026-10-31T14:59:51-04:00",
+      "file": "out/cerberus-snarl-side_r.gcode.3mf",
+      "machine": "p1s_0.4",
+      "process": "0.28mm_extra_draft",
+      "filaments": [
+        "insignia_petg"
+      ],
+      "plate": "Textured PEI Plate",
+      "overrides": {
+        "enable_support": 1,
+        "support_type": "tree(auto)",
+        "support_top_z_distance": 0.2,
+        "sparse_infill_pattern": "lightning",
+        "support_on_build_plate_only": 1
+      },
+      "seconds": 5894,
+      "grams": 27.7,
+      "grams_per_filament": [
+        27.7
+      ],
+      "filament_changes": 0,
+      "spec_hash": "43887d532029553e"
+    },
+    {
+      "id": "che-20261031-01",
+      "kind": "check",
+      "at": "2026-10-31T15:00:19-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.28,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "43887d532029553e"
+    },
+    {
+      "id": "che-20261031-02",
+      "kind": "check",
+      "at": "2026-10-31T15:00:20-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.28,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "43887d532029553e"
+    },
+    {
+      "id": "sli-20261031-03",
+      "kind": "slice",
+      "at": "2026-10-31T15:32:26-04:00",
+      "file": "out/cerberus-snarl-side_r.gcode.3mf",
+      "machine": "p1s_0.4",
+      "process": "0.28mm_extra_draft",
+      "filaments": [
+        "insignia_petg"
+      ],
+      "plate": "Textured PEI Plate",
+      "overrides": {
+        "enable_support": 1,
+        "support_type": "tree(auto)",
+        "support_top_z_distance": 0.2,
+        "sparse_infill_pattern": "lightning",
+        "support_on_build_plate_only": 1
+      },
+      "seconds": 6557,
+      "grams": 30.0,
+      "grams_per_filament": [
+        30.0
+      ],
+      "filament_changes": 0,
+      "spec_hash": "e4d841969bec24d8"
+    },
+    {
+      "id": "che-20261031-03",
+      "kind": "check",
+      "at": "2026-10-31T15:32:28-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.28,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "e4d841969bec24d8"
+    },
+    {
+      "id": "che-20261031-04",
+      "kind": "check",
+      "at": "2026-10-31T15:35:47-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.28,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "e4d841969bec24d8"
+    },
+    {
+      "id": "sli-20261031-04",
+      "kind": "slice",
+      "at": "2026-10-31T15:35:51-04:00",
+      "file": "out/cerberus-snarl-side_r.gcode.3mf",
+      "machine": "p1s_0.4",
+      "process": "0.28mm_extra_draft",
+      "filaments": [
+        "insignia_petg"
+      ],
+      "plate": "Textured PEI Plate",
+      "overrides": {
+        "enable_support": 1,
+        "support_type": "tree(auto)",
+        "support_top_z_distance": 0.2,
+        "sparse_infill_pattern": "lightning",
+        "support_on_build_plate_only": 1
+      },
+      "seconds": 6555,
+      "grams": 30.0,
+      "grams_per_filament": [
+        30.0
+      ],
+      "filament_changes": 0,
+      "spec_hash": "e4d841969bec24d8"
+    }
+  ],
+  "recommendations": []
+}

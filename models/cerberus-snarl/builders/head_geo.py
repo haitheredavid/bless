@@ -613,8 +613,10 @@ def show(mode: str) -> None:
     """What the viewport evaluates and shows:
     head   shape Control curves on Work/Head alone (~1.4 s a step; the mask is off)
     mask   the live Model/Mask (preview params ~3 s, base ~10 s a step)
-    print  the baked Print/Mask_Print; the live mask is off, so nothing heavy evaluates
-           (headless views, export and print-pack read this)."""
+    print  the baked Print/Mask_Print and Side_<s>/SideHead_<s>_Print; the live mask and
+           side heads are off, so nothing heavy evaluates (headless views, export and
+           print-pack read these).
+    The live side heads (~1 s) show in head and mask modes."""
     head, mask = bpy.data.objects["Head"], bpy.data.objects["Mask"]
     baked = bpy.data.objects.get("Mask_Print")
     if mode not in ("head", "mask", "print"):
@@ -625,6 +627,12 @@ def show(mode: str) -> None:
     head.hide_viewport = mode != "head"
     if baked is not None:
         baked.hide_viewport = mode != "print"
+    for s in ("L", "R"):
+        live = bpy.data.objects.get(f"SideHead_{s}")
+        side = bpy.data.objects.get(f"SideHead_{s}_Print")
+        if live is not None and side is not None:
+            live.hide_viewport = mode == "print"
+            side.hide_viewport = mode != "print"
 
 
 def bake_print() -> bpy.types.Object:

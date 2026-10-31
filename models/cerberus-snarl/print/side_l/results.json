@@ -1,0 +1,168 @@
+{
+  "schema": "print-results/1",
+  "model": "cerberus-snarl",
+  "pack": "side_l",
+  "runs": [
+    {
+      "id": "sli-20261031-01",
+      "kind": "slice",
+      "at": "2026-10-31T14:49:59-04:00",
+      "file": "out/cerberus-snarl-side_l.gcode.3mf",
+      "machine": "p1s_0.4",
+      "process": "0.20mm_standard",
+      "filaments": [
+        "insignia_petg"
+      ],
+      "plate": "Textured PEI Plate",
+      "overrides": {
+        "enable_support": 1,
+        "support_type": "tree(auto)",
+        "support_top_z_distance": 0.2,
+        "support_on_build_plate_only": 1
+      },
+      "seconds": 27437,
+      "grams": 232.7,
+      "grams_per_filament": [
+        232.7
+      ],
+      "filament_changes": 0,
+      "spec_hash": "8e2c3302fe47c58d"
+    },
+    {
+      "id": "sli-20261031-02",
+      "kind": "slice",
+      "at": "2026-10-31T14:59:51-04:00",
+      "file": "out/cerberus-snarl-side_l.gcode.3mf",
+      "machine": "p1s_0.4",
+      "process": "0.28mm_extra_draft",
+      "filaments": [
+        "insignia_petg"
+      ],
+      "plate": "Textured PEI Plate",
+      "overrides": {
+        "enable_support": 1,
+        "support_type": "tree(auto)",
+        "support_top_z_distance": 0.2,
+        "sparse_infill_pattern": "lightning",
+        "support_on_build_plate_only": 1
+      },
+      "seconds": 5910,
+      "grams": 27.8,
+      "grams_per_filament": [
+        27.8
+      ],
+      "filament_changes": 0,
+      "spec_hash": "adbbde30fdc25d71"
+    },
+    {
+      "id": "che-20261031-01",
+      "kind": "check",
+      "at": "2026-10-31T14:59:55-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.28,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "adbbde30fdc25d71"
+    },
+    {
+      "id": "sli-20261031-03",
+      "kind": "slice",
+      "at": "2026-10-31T15:32:26-04:00",
+      "file": "out/cerberus-snarl-side_l.gcode.3mf",
+      "machine": "p1s_0.4",
+      "process": "0.28mm_extra_draft",
+      "filaments": [
+        "insignia_petg"
+      ],
+      "plate": "Textured PEI Plate",
+      "overrides": {
+        "enable_support": 1,
+        "support_type": "tree(auto)",
+        "support_top_z_distance": 0.2,
+        "sparse_infill_pattern": "lightning",
+        "support_on_build_plate_only": 1
+      },
+      "seconds": 6526,
+      "grams": 29.7,
+      "grams_per_filament": [
+        29.7
+      ],
+      "filament_changes": 0,
+      "spec_hash": "703ee4e40f61d550"
+    },
+    {
+      "id": "che-20261031-02",
+      "kind": "check",
+      "at": "2026-10-31T15:32:27-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.28,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "703ee4e40f61d550"
+    },
+    {
+      "id": "che-20261031-03",
+      "kind": "check",
+      "at": "2026-10-31T15:35:42-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 1,
+        "block": 0
+      },
+      "layer_height": 0.28,
+      "supports": true,
+      "report": "out/check.json",
+      "spec_hash": "703ee4e40f61d550"
+    },
+    {
+      "id": "sli-20261031-04",
+      "kind": "slice",
+      "at": "2026-10-31T15:35:46-04:00",
+      "file": "out/cerberus-snarl-side_l.gcode.3mf",
+      "machine": "p1s_0.4",
+      "process": "0.28mm_extra_draft",
+      "filaments": [
+        "insignia_petg"
+      ],
+      "plate": "Textured PEI Plate",
+      "overrides": {
+        "enable_support": 1,
+        "support_type": "tree(auto)",
+        "support_top_z_distance": 0.2,
+        "sparse_infill_pattern": "lightning",
+        "support_on_build_plate_only": 1
+      },
+      "seconds": 6519,
+      "grams": 29.7,
+      "grams_per_filament": [
+        29.7
+      ],
+      "filament_changes": 0,
+      "spec_hash": "703ee4e40f61d550"
+    },
+    {
+      "id": "pri-20261031-01",
+      "kind": "print",
+      "at": "2026-10-31T15:36:30-04:00",
+      "state": "uploaded",
+      "file": "out/cerberus-snarl-side_l.gcode.3mf",
+      "plate": 1,
+      "slice": "sli-20261031-04",
+      "ams_mapping": [
+        3
+      ]
+    }
+  ],
+  "recommendations": []
+}
