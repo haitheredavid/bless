@@ -14,7 +14,7 @@
 "Side Back" = 30.0           # mm, temple mode: side heads behind the eye plane
 "Side Drop" = 10.0           # mm, temple mode: side heads below the eye line
 "Side Scale" = 0.8           # side heads smaller than the center (design review: hierarchy)
-"Snout Length" = 90.0        # mm, nose tip forward of the face plane (center and sides)
+"Snout Length" = 70.0        # mm, nose tip forward of the face plane (center and sides); 90 read as a beak (2026-10-29)
 "Jaw Open" = 20.0            # deg
 "Cranium Scale" = 0.95       # dome/brow/cheek thickness (dog-skull curves, 2026-10-25)
 "Left Pitch" = 25.0          # deg, + = snout up (about the neck root)
@@ -24,7 +24,7 @@
 "Right Yaw Offset" = 15.0    # deg, right head only, added to Side Yaw
 "Right Drop Offset" = 0.0    # mm, right head only, added to the drop
 "Right Back Offset" = 0.0    # mm, right head only (was -40: blocked the right eye from 34 deg)
-"Ear Size" = 1.0
+"Ear Size" = 0.8             # cupped rim+web ears (2026-10-29): 1.0 dominated the mask
 "Horn Length" = 0.0          # not built yet, mm
 "Neck Extrude" = 180.0       # mm, neck length (collar) / push-out from the temple (temple)
 "Neck Radius" = 34.0         # mm
@@ -45,6 +45,12 @@
 "Voxel Size" = 2.0           # mm, SDF resolution (facet density)
 "Fillet" = 12                # SDF fillet iterations: how much the parts melt together
 "Smooth" = 3                 # SDF mean-filter iterations
+# Mask only (scoped keys apply after the shared ones): voxel <= Wall/3, or 2.4 mm walls
+# tear at cuts. Fillet/Smooth count voxels, so they scale by 2.0/0.8 to keep the same melt.
+# ~13 s per mask evaluation (2.0: ~1 s); the preview variant puts it back to coarse.
+"Mask/Voxel Size" = 0.8
+"Mask/Fillet" = 30
+"Mask/Smooth" = 7
 
 # Collar mode, mirrored
 [variants.collar]
@@ -119,6 +125,9 @@
 "Voxel Size" = 5.0
 "Fillet" = 0
 "Smooth" = 0
+"Mask/Voxel Size" = 5.0
+"Mask/Fillet" = 0
+"Mask/Smooth" = 0
 
 # Fast exploration: coarser SDFs (~8x fewer voxels). `blend build cerberus-mask --variant preview`
 [variants.preview]
@@ -126,3 +135,6 @@
 "Fillet" = 4
 "Smooth" = 1
 "Visor Voxel" = 1.0
+"Mask/Voxel Size" = 4.0
+"Mask/Fillet" = 4
+"Mask/Smooth" = 1

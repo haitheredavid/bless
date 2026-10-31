@@ -25,24 +25,34 @@ JAW_HINGE = (0.0, 5.0, -35.0)  # head-local, lower-jaw hinge axis (along X)
 CRANIUM_C = (0.0, 25.0, 40.0)  # head-local, where a side head's neck starts
 # Collar mode: the neck leaves the skull down and back (side-local), toward its shoulder
 COLLAR_NECK_DIR = (0.0, 0.287, -0.958)
+# side-local mm (x Side Scale): spine ridge along the back of collar necks
+RIDGE_R = 8.0
 
 
 # --- Control blobs ----------------------------------------------------------------
 
 
-def _digest(points) -> str:
-    """Fingerprint of a blob curve's shape from ((x, y, z), radius) pairs."""
+def _digest(points, legacy: bool = False) -> str:
+    """Fingerprint of a blob curve's shape from ((x, y, z), radius) pairs. Values are
+    hashed as floats (+0.0 folds -0.0), so an int default and the float curve made from
+    it match. legacy=True hashes integral values as ints: how stamps were written before
+    that fix (every curve then looked hand-edited and never followed its default)."""
     import hashlib
+
+    def norm(v):
+        v = round(float(v), 2) + 0.0
+        return int(v) if legacy and v.is_integer() else v
 
     h = hashlib.sha1()
     for co, r in points:
-        h.update(repr((tuple(round(v, 2) for v in co), round(r, 2))).encode())
+        h.update(repr((tuple(norm(v) for v in co), norm(r))).encode())
     return h.hexdigest()[:12]
 
 
-def _curve_digest(obj) -> str:
+def _curve_digest(obj, legacy: bool = False) -> str:
     return _digest(
-        (bp.co, bp.radius) for sp in obj.data.splines for bp in sp.bezier_points
+        ((bp.co, bp.radius) for sp in obj.data.splines for bp in sp.bezier_points),
+        legacy,
     )
 
 
@@ -63,17 +73,16 @@ def blob(name: str, coll, pts, mirror_x: bool = False, replace: bool = False):
         rebuild = replace
         if obj is not None and not replace:
             have, stamp = _curve_digest(obj), obj.get("default_shape")
-            if stamp is None:  # made before stamping: treat as untouched
-                stamp = have
-            if have == stamp and have != want:
+            if have == want:  # already the default: (re)stamp, nothing to do
+                obj["default_shape"] = want
+            elif stamp is None or stamp in (have, _curve_digest(obj, legacy=True)):
+                # untouched (unstamped, or stamped int-style before the float fix)
                 rebuild = True
                 print(f"blob_geo: {n} updated to its new default")
-            elif have != stamp and stamp != want:
+            elif stamp != want:
                 print(
                     f"blob_geo: {n} was edited by hand and its default changed; kept (delete it to take the new one)"
                 )
-            elif have == want:
-                obj["default_shape"] = want
         loc = None
         if obj is not None and rebuild:
             loc = obj.location.copy()
@@ -100,7 +109,9 @@ EAR_ROOT_Z = 60.0  # head-local, Ear Size scales the ears about this height
 # a narrow muzzle with a nasal bridge, solid lower jaw, broad triangular ears.
 HEAD = {
     "Cranium": [
-        ("CTL_Head_Dome", [(0, -5, 28, 46), (0, 55, 30, 50)], False),
+        # tapers to the back (r 50 -> 42): on the side heads a full-radius back read as a
+        # ball on the neck; the mask is clipped at Mask Back, so it barely changes there
+        ("CTL_Head_Dome", [(0, -5, 28, 46), (0, 55, 30, 42)], False),
         ("CTL_Head_Crest", [(0, -10, 62, 6), (0, 40, 78, 9), (0, 85, 62, 6)], False),
         (
             "CTL_Head_Brow",
@@ -126,38 +137,93 @@ HEAD = {
             [(0, -38, 10, 14), (0, -80, 2, 11), (0, -108, -6, 9)],
             False,
         ),
-        ("CTL_Head_Nose", [(0, -116, -10, 10), (0, -121, -12, 9)], False),
-        ("CTL_Head_Fang", [(-21, -98, -32, 4.5), (-22, -100, -52, 1.2)], True),
+        # same dog read as the center: two-lobe nose pad, lip flews widening the bottom
+        ("CTL_Head_Nose", [(-6, -116, -9, 8), (-5, -121, -11, 7.5)], True),
+        (
+            "CTL_Head_Lip",
+            [(-16, -50, -20, 10), (-15, -85, -24, 8), (-10, -110, -26, 6)],
+            True,
+        ),
+        # tips >= 2 mm: at Side Scale 0.8 and 2 mm voxels thinner tips fall off as islands
+        ("CTL_Head_Fang", [(-21, -98, -32, 5), (-22, -100, -52, 2)], True),
     ],
-    "Ears": [  # front edge, fill, back edge meet at the tip: one broad triangle
+    # Broad triangle facing forward-out (front edge, fill, back edge meet at the tip),
+    # leaning ~15 deg outward, scooped by CutsEars into a cup. Back edge y + r <= 27 so on
+    # the center head (x Center Scale) the ear is clear of the Mask Back plane (y 40):
+    # through it, the clip left sub-0.2 mm slivers at the ear bases.
+    "Ears": [
         (
             "CTL_Head_Ear",
-            [(-38, 0, 58, 14), (-50, 10, 118, 9), (-58, 18, 158, 3)],
+            [(-34, -6, 60, 11), (-64, 2, 118, 7), (-85, 12, 158, 3)],
             True,
         ),
         (
             "CTL_Head_EarFill",
-            [(-51, 19, 56, 15), (-55, 19, 117, 10), (-58, 18, 152, 3.5)],
+            [(-52, 8, 58, 13), (-71, 10, 117, 9), (-83, 12, 152, 3.5)],
             True,
         ),
         (
             "CTL_Head_EarBack",
-            [(-64, 38, 54, 13), (-62, 28, 116, 9), (-58, 18, 158, 3)],
+            [(-70, 16, 56, 11), (-78, 14, 116, 7), (-85, 12, 158, 3)],
+            True,
+        ),
+    ],
+    # Ear cups (carve: subtracted from the form before the mask is shelled). Along the
+    # ear's midline, pushed out along its forward normal (-0.52, -0.86) by
+    # cutter r + ear half-thickness - scoop depth (12 mm at the base, 3 at the tip; at 7
+    # the scoop barely shaded in renders).
+    "CutsEars": [
+        (
+            "CTL_Cut_EarCup",
+            [(-62, -7, 66, 16), (-77, 0, 117, 11), (-84, 9, 148, 3)],
             True,
         ),
     ],
     "Jaw": [  # mandibles from the hinge to the chin, plus a floor so the jaw is solid
         (
+            # thicker than the skull's look needs: the open side jaws are the weakest
+            # printed span (cantilevered from the hinge)
             "CTL_Head_Mandible",
-            [(-40, 8, -30, 11), (-30, -45, -44, 9), (-12, -92, -50, 7)],
+            [(-40, 8, -30, 12), (-30, -45, -44, 11), (-12, -92, -50, 9)],
             True,
         ),
         (
             "CTL_Head_Jaw",
-            [(0, -20, -40, 14), (0, -60, -45, 11), (0, -88, -49, 8)],
+            [(0, -20, -40, 14), (0, -60, -45, 12), (0, -88, -49, 10)],
             False,
         ),
-        ("CTL_Head_LowFang", [(-17, -82, -46, 3.5), (-18, -84, -30, 1.0)], True),
+        ("CTL_Head_LowFang", [(-17, -82, -46, 4), (-18, -84, -30, 2)], True),
+    ],
+    # Side heads only: a ruff of tapered tufts ringing the neck just below the skull
+    # (70 mm down COLLAR_NECK_DIR from CRANIUM_C; at 30 mm they were buried in the dome),
+    # flowing down-back along the neck so the skull doesn't sit on a bare tube. Angles
+    # 150-270 deg around the neck from straight out.
+    "Ruff": [
+        (
+            "CTL_Ruff_Front",
+            [(-23, 33, -31, 10), (-42, 25, -44, 7), (-59, 20, -62, 2.5)],
+            True,
+        ),
+        (
+            "CTL_Ruff_Side",
+            [(-26, 45, -27, 10), (-48, 48, -37, 7), (-68, 53, -52, 2.5)],
+            True,
+        ),
+        (
+            "CTL_Ruff_SideBack",
+            [(-23, 58, -23, 10), (-42, 71, -30, 7), (-59, 85, -42, 2.5)],
+            True,
+        ),
+        (
+            "CTL_Ruff_Back",
+            [(-13, 67, -21, 10), (-24, 88, -25, 7), (-34, 109, -35, 2.5)],
+            True,
+        ),
+        (
+            "CTL_Ruff_Spine",
+            [(0, 70, -20, 10), (0, 94, -23, 7), (0, 118, -32, 2.5)],
+            False,
+        ),
     ],
     # Cutters (subtracted, not added). "Cuts" = the center head's eye openings for the
     # wearer: cones ~25 mm at the eye, flared forward, toward the temple and down, angled
@@ -174,56 +240,67 @@ HEAD = {
         ("CTL_Cut_SideSocket", [(-36, -50, 4, 12), (-30, -18, 2, 9)], True),
     ],
     "CutsSnout": [  # stretched with the snout
-        ("CTL_Cut_Nostril", [(-7, -135, -12, 4), (-6, -110, -14, 3.5)], True),
+        # angled outward-forward like the center's
+        ("CTL_Cut_Nostril", [(-10, -133, -10, 3.5), (-6, -112, -12, 3)], True),
     ],
     # Center head only (the side skulls keep Snout/CutsSnout). Its muzzle sits lower and
     # narrower so head-on the nose reads below the sockets and the vision cones pass
     # beside it; scaled by Center Scale and stretched with Snout Length like Snout.
     "CenterSnout": [
         (
+            # core sits below the eye line and rises to the tip (upturned, not a beak)
             "CTL_Center_Muzzle",
-            [(0, -55, -24, 15), (0, -90, -28, 16), (0, -118, -31, 13)],
+            [(0, -52, -30, 14), (0, -86, -31, 13), (0, -112, -26, 10)],
             False,
         ),
         (
-            # starts inside the brow ridge (y -42): further back, the face cut (proxy +
-            # Face Clear) removes it over the wearer's nose and the muzzle comes loose
+            # slim bridge between the eyes; starts inside the brow ridge (y -40): further
+            # back, the face cut (proxy + Face Clear) removes it over the wearer's nose and
+            # the muzzle comes loose
             "CTL_Center_Bridge",
-            [(0, -42, 10, 12), (0, -75, -12, 9), (0, -110, -22, 8)],
+            [(0, -40, 10, 9), (0, -72, -8, 8), (0, -106, -16, 7)],
             False,
         ),
-        ("CTL_Center_Nose", [(0, -122, -27, 9), (0, -127, -30, 8)], False),
-        ("CTL_Center_Fang", [(-13, -105, -40, 4.5), (-14, -107, -58, 1.5)], True),
+        # big pad, wider than tall (two lobes), on top of the muzzle tip
+        ("CTL_Center_Nose", [(-7, -114, -18, 9), (-6, -120, -19, 8.5)], True),
         (
-            "CTL_Center_Teeth",
-            [
-                (-15, -85, -42, 3),
-                (-12, -100, -44, 3),
-                (-7, -112, -44, 2.5),
-                (0, -116, -44, 2.5),
-                (7, -112, -44, 2.5),
-                (12, -100, -44, 3),
-                (15, -85, -42, 3),
-            ],
-            False,
+            # upper-lip flews: the wedge's wide base, below the eye line (the vision cones
+            # cap the width at eye level). Root (-15, z -40) clears the low cone by ~1 mm
+            # at Center Scale 1.15; higher or wider, the cone opens the hollow muzzle.
+            "CTL_Center_Lip",
+            [(-15, -54, -40, 11), (-14, -84, -40, 9), (-9, -106, -36, 6)],
+            True,
         ),
+        # short and thick: thin long fangs read as drips under the lip
+        ("CTL_Center_Fang", [(-13, -98, -44, 5), (-14, -100, -56, 2)], True),
     ],
-    "CenterCutsSnout": [  # nostrils of the center muzzle, forward and down
-        ("CTL_Center_Nostril", [(-6, -142, -34, 4), (-5, -118, -28, 3.5)], True),
+    "CenterCutsSnout": [  # nostrils: horizontal slits curving out across the nose pad
+        ("CTL_Center_Nostril", [(-11, -128, -21, 2.5), (-4, -119, -19, 2)], True),
     ],
     # Bone frame around the center's eye openings (unscaled, like the cutters: it stays on
-    # the pupils). Brow arch above; the cheekbone arch only frames the outer-lower corner
-    # (x <= -46): under the pupil it would block the downward view (checks.py: 30 deg).
-    # Open toward the temple like a real canine orbit, so the outer cone keeps the side view.
+    # the pupils). A thick brow ridge fused into the dome (r 11-13): a thin arch standing
+    # proud of the dome read as a hat brim with torn tips. The vision cones carve its
+    # underside into the socket roof; its outer end rises into the temple above the outer
+    # cone. No cheekbone ridge: under the pupil it blocks the down view (30 deg), and at
+    # the outer-lower corner the outer cone carved it (and the brow end) into curled
+    # hooks that read as goggle frames. The orbit stays open toward the temple.
     "CenterOrbits": [
         (
             "CTL_Center_BrowArch",
-            [(-6, -50, 22, 6), (-24, -58, 27, 7), (-46, -52, 25, 6), (-60, -36, 17, 5)],
+            [
+                (-6, -46, 22, 11),
+                (-26, -50, 27, 13),
+                (-48, -40, 27, 12),
+                (-60, -16, 28, 10),
+            ],
             True,
         ),
         (
-            "CTL_Center_CheekArch",
-            [(-46, -58, -32, 6), (-60, -44, -28, 6), (-72, -22, -16, 6)],
+            # inner rim down the nose side: the cones carve it into a funnel, so the
+            # opening reads as a deep socket. Inner side only: a rim under the pupil
+            # blocks the down view, and a heavier brow the up view (checks.py).
+            "CTL_Center_OrbitInner",
+            [(-8, -50, 18, 6), (-14, -46, 2, 6), (-17, -46, -16, 5)],
             True,
         ),
     ],
@@ -269,13 +346,25 @@ PROXY = [  # generic adult bust, head-local mm; head ~165 wide, ~220 long, eye-t
 
 
 def head_controls() -> dict:
-    """Control/CTL_Head/CTL_Head_<Part> collections with the default blobs (once)."""
+    """Control/CTL_Head/CTL_Head_<Part> collections with the default blobs (once). A
+    curve whose default was removed from HEAD is deleted while untouched (still its
+    stamped shape) and kept, with a warning, once edited by hand."""
     root = scene.collection("CTL_Head", scene.control())
     colls = {}
     for part, blobs in HEAD.items():
         coll = scene.collection(f"CTL_Head_{part}", root)
+        want = set()
         for name, pts, mirror in blobs:
-            blob(name, coll, pts, mirror)
+            want |= {o.name for o in blob(name, coll, pts, mirror)}
+        for obj in [o for o in coll.objects if o.name not in want]:
+            stamp = obj.get("default_shape")
+            if stamp in (_curve_digest(obj), _curve_digest(obj, legacy=True)):
+                name, data = obj.name, obj.data
+                bpy.data.objects.remove(obj, do_unlink=True)
+                bpy.data.curves.remove(data)
+                print(f"blob_geo: removed {name} (no longer a default, untouched)")
+            else:
+                print(f"blob_geo: {obj.name} isn't a default (or was edited); kept")
         colls[part] = coll
     return colls
 
@@ -386,11 +475,14 @@ def _separate(t, geo, name):
     return sep
 
 
-def _sdf(t, geo, gin):
-    """Closed mesh -> SDF grid at the tree's Voxel Size (6-voxel band)."""
+def _sdf(t, geo, gin, band=None):
+    """Closed mesh -> SDF grid at the tree's Voxel Size (6-voxel band, or `band`: a
+    (node, socket) pair, for grids offset further than 6 voxels)."""
     n = gn.node(t, "GeometryNodeMeshToSDFGrid", Band_Width=6)
     gn.link(t, geo[0], geo[1], n, "Mesh")
     gn.link(t, gin, "Voxel Size", n, "Voxel Size")
+    if band is not None:
+        gn.link(t, band[0], band[1], n, "Band Width")
     return n
 
 
@@ -715,14 +807,29 @@ def rig_group(colls: dict) -> bpy.types.GeometryNodeTree:
         side_sockets = _tag(
             t, (part("CutsSide"), "Geometry"), "cut", label="tag: side sockets"
         )
-        cuts = _join(t, (side_sockets, "Geometry"), (nostril_cuts, "Geometry"))
-        ears = _scale_radius(t, (part("Ears"), "Geometry"), (gin, "Ear Size"))
-        # Ear Size also scales ear length about the ear roots
-        e1 = _transform(t, (ears, "Curve"), translation=(0, 0, -EAR_ROOT_Z))
-        es = _xyz(t, (gin, "Ear Size"), (gin, "Ear Size"), (gin, "Ear Size"))
-        e2 = _transform(t, (e1, "Geometry"), scale=(es, 0))
-        ears = _transform(
-            t, (e2, "Geometry"), translation=(0, 0, EAR_ROOT_Z), label="ears sized"
+
+        def sized_ears(geo, label):
+            """Ear Size scales ears (radius and length) about the ear roots."""
+            r = _scale_radius(t, geo, (gin, "Ear Size"))
+            e1 = _transform(t, (r, "Curve"), translation=(0, 0, -EAR_ROOT_Z))
+            es = _xyz(t, (gin, "Ear Size"), (gin, "Ear Size"), (gin, "Ear Size"))
+            e2 = _transform(t, (e1, "Geometry"), scale=(es, 0))
+            return _transform(
+                t, (e2, "Geometry"), translation=(0, 0, EAR_ROOT_Z), label=label
+            )
+
+        ears = sized_ears((part("Ears"), "Geometry"), "ears sized")
+        # Ear cups scoop the ears' front faces: tagged `carve` as well as `cut`. The solid
+        # body subtracts them like any cut; the mask subtracts them BEFORE shelling, so
+        # its wall follows the scoop instead of opening a hole into the hollow ear.
+        cups = sized_ears((part("CutsEars"), "Geometry"), "ear cups sized")
+        cups = _tag(t, (cups, "Geometry"), "cut", label="tag: ear cups (cut)")
+        cups = _tag(t, (cups, "Geometry"), "carve", label="tag: ear cups (carve)")
+        cuts = _join(
+            t,
+            (side_sockets, "Geometry"),
+            (nostril_cuts, "Geometry"),
+            (cups, "Geometry"),
         )
         # Jaw: rotate about the hinge axis (X) by Jaw Open
         jaw = part("Jaw")
@@ -744,8 +851,8 @@ def rig_group(colls: dict) -> bpy.types.GeometryNodeTree:
         )
         center_nostrils = _tag(t, (stretched((part("CenterCutsSnout"), "Geometry"), "center nostrils stretched"),
                                    "Geometry"), "cut", label="tag: center nostril cuts")  # fmt: skip
-        body = _join(t, (cranium, "Curve"), (center_snout, "Geometry"), (ears, "Geometry"), (cjaw, "Output"),
-                     (center_nostrils, "Geometry"))  # fmt: skip
+        body = _join(t, (cranium, "Curve"), (center_snout, "Geometry"), (ears, "Geometry"),
+                     (cups, "Geometry"), (cjaw, "Output"), (center_nostrils, "Geometry"))  # fmt: skip
         cs = _xyz(
             t, (gin, "Center Scale"), (gin, "Center Scale"), (gin, "Center Scale")
         )
@@ -784,6 +891,7 @@ def rig_group(colls: dict) -> bpy.types.GeometryNodeTree:
         shoulder_x = _math(
             t, "MULTIPLY", (gin, "Shoulder Width"), 0.5, "shoulder anchor |x|"
         )
+        ruff = part("Ruff")
 
         def side_head(direction, bow, label):
             """Side-local head (snout -Y) with a neck from the skull along `direction`,
@@ -818,15 +926,19 @@ def rig_group(colls: dict) -> bpy.types.GeometryNodeTree:
             neck = gn.node(t, "GeometryNodeSetCurveRadius")
             gn.link(t, line, "Curve", neck, "Curve")
             gn.link(t, rad, 0, neck, "Radius")
-            geo = _join(
-                t,
-                (cranium, "Curve"),
-                (snout, "Geometry"),
-                (ears, "Geometry"),
-                (jaw, "Geometry"),
-                (neck, "Curve"),
-                (cuts, "Geometry"),
-            )
+            parts = [(cranium, "Curve"), (snout, "Geometry"), (ears, "Geometry"),
+                     (jaw, "Geometry"), (neck, "Curve"), (cuts, "Geometry")]  # fmt: skip
+            if label == "collar":  # the ruff is drawn for collar necks (down-back)
+                # spine ridge: the neck curve pushed to its back (+Y side-local; the neck
+                # arches forward) by 0.8 x its radius, at a thin constant radius
+                back = _math(t, "MULTIPLY", (rad, 0), 0.8, f"{label} ridge offset")
+                ridge = gn.node(t, "GeometryNodeSetPosition", f"{label} spine ridge")
+                gn.link(t, line, "Curve", ridge, "Geometry")
+                gn.link(t, _xyz(t, 0.0, (back, 0), 0.0), 0, ridge, "Offset")
+                ridge_r = gn.node(t, "GeometryNodeSetCurveRadius", Radius=RIDGE_R)
+                gn.link(t, ridge, "Geometry", ridge_r, "Curve")
+                parts += [(ridge_r, "Curve"), (ruff, "Geometry")]
+            geo = _join(t, *parts)
             geo = _scale_radius(t, (geo, "Geometry"), (gin, "Side Scale"))
             neg = gn.node(t, "ShaderNodeVectorMath", props={"operation": "SCALE"})
             gn.link(t, pivot, 0, neg, 0)
@@ -1047,18 +1159,28 @@ def mask_group() -> bpy.types.GeometryNodeTree:
     gn.output(t, "Geometry")
     gn.prune(t)
     gin, gout = gn.io(t)
-    with gn.stage(t, "1 · Center head from the rig: body / cutters"):
+    with gn.stage(
+        t, "1 · Center head from the rig: body / carve (pre-shell) / cutters"
+    ):
         center = _separate(t, (_rig_input(t, gin), "Geometry"), "center")
         cut = _separate(t, (center, "Selection"), "cut")
-        cut_sdf = _cutter_sdf(t, (cut, "Selection"), gin)
+        carve = _separate(t, (cut, "Selection"), "carve")
+        cut_sdf = _cutter_sdf(t, (carve, "Inverted"), gin)
         mask_sdf = _sdf(t, (_blob_node(t, (cut, "Inverted"), gin), "Geometry"), gin)
+        # carve cutters (ear cups) shape the form itself, so the shell follows them
+        form = gn.node(t, "GeometryNodeSDFGridBoolean", "form minus carve",
+                       props={"operation": "DIFFERENCE"})  # fmt: skip
+        gn.link(t, mask_sdf, "SDF Grid", form, "Grid 1")
+        gn.link(
+            t, _cutter_sdf(t, (carve, "Selection"), gin), "SDF Grid", form, "Grid 2"
+        )
     with gn.stage(
         t,
         "2 · Shell: minus inside (Wall), face (+Face Clear), behind Mask Back, cutters",
     ):
         neg_wall = _math(t, "MULTIPLY", (gin, "Wall"), -1.0)
         inner = gn.node(t, "GeometryNodeSDFGridOffset", "mask inside")
-        gn.link(t, mask_sdf, "SDF Grid", inner, "Grid")
+        gn.link(t, form, "Grid", inner, "Grid")
         gn.link(t, neg_wall, 0, inner, "Distance")
         proxy = gn.node(
             t,
@@ -1068,7 +1190,12 @@ def mask_group() -> bpy.types.GeometryNodeTree:
         )
         gn.link(t, gin, "Face Proxy", proxy, "Object")
         face = gn.node(t, "GeometryNodeSDFGridOffset", "face + clearance")
-        gn.link(t, _sdf(t, (proxy, "Geometry"), gin), "SDF Grid", face, "Grid")
+        # the +Face Clear offset must stay inside the band: (Face Clear + 2 voxels) / voxel
+        fb = _math(t, "DIVIDE", (gin, "Face Clear"), (gin, "Voxel Size"))
+        fb = _math(t, "ADD", (fb, 0), 2.0)
+        fb = _math(t, "CEIL", (fb, 0), label="proxy band, voxels")
+        proxy_sdf = _sdf(t, (proxy, "Geometry"), gin, band=(fb, 0))
+        gn.link(t, proxy_sdf, "SDF Grid", face, "Grid")
         gn.link(t, gin, "Face Clear", face, "Distance")
         box = gn.node(
             t, "GeometryNodeMeshCube", "behind Mask Back", Size=(1000.0, 600.0, 1000.0)
@@ -1085,7 +1212,7 @@ def mask_group() -> bpy.types.GeometryNodeTree:
             "mask shell",
             props={"operation": "DIFFERENCE"},
         )
-        gn.link(t, mask_sdf, "SDF Grid", shell, "Grid 1")
+        gn.link(t, form, "Grid", shell, "Grid 1")
         for g, s in (
             (cut_sdf, "SDF Grid"),
             (_sdf(t, (back, "Geometry"), gin), "SDF Grid"),

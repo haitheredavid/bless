@@ -15,7 +15,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).parent))
 import blob_geo
-from kit import gn, scene
+from kit import gn, materials, scene
 
 importlib.reload(blob_geo)
 
@@ -39,6 +39,16 @@ for name, group in (
     mod = gn.modifier(obj, group, Rig=rig)
     if gn.has_input(mod, "Face Proxy"):
         gn.set_input(mod, "Face Proxy", proxy)
+
+# The visor prints in black: behind the openings it reads as a dark socket. The slot is
+# object-linked: the GN booleans output their own [None] material list, which hides a
+# data-linked material.
+visor = materials.assign(
+    bpy.data.objects["Visor"],
+    materials.principled("Visor Black", "#141414", roughness=0.6),
+)
+visor.material_slots[0].link = "OBJECT"
+visor.material_slots[0].material = bpy.data.materials["Visor Black"]
 
 layer = bpy.context.view_layer.layer_collection.children.get(scene.WORK)
 if layer is not None and layer.hide_viewport:
