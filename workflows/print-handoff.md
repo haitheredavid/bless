@@ -49,10 +49,27 @@ bambi logs every check, slice, print and coupon fit into the pack's `results.jso
   - Check the result yourself: unzip `Metadata/plate_1.gcode` from the `.gcode.3mf` and take the X/Y extents of extruding moves per `; FEATURE:`. "Custom" is Bambu's purge line and chute wipe (Y 1 and 265 on every P1S job); every other feature has to stay on the bed and out of the 18 × 28 corner.
   - `bambi init --force` rewrites `[slice]` (arrange, filament, overrides) and `[print] ams_slot`, so re-apply them after every re-init.
 - **Bambu Studio's "floating parts" warning with supports on:** it checks the bare model. Check the slice instead: for each `kind = "island"` in the pack's `out/check.json`, count `; FEATURE: Support` extrusions in its bbox (±1 mm) over the 1 mm of layers below its `z` (`; Z_HEIGHT:` in `plate_1.gcode`). If every island has support under it, leave the setting alone. If one doesn't, turning off `support_on_build_plate_only` cost cerberus-snarl only about 1.4 g.
+- **A print-time cap (e.g. ≤ 2 h a print):** for tall, slender parts the filament's minimum layer time sets the floor, not the volume. Insignia PETG uses `slow_down_layer_time` 12 s, so 130 mm at 0.28 mm takes at least about 1.5 h. bambi overrides only take process keys, so this can't be overridden per pack.
+  - Find where the time goes: read `; Z_HEIGHT:` and `M73 ... R<min>` from `plate_1.gcode` and sum the minutes per 20 mm band.
+  - Order of levers: cut height (drop necks and stands), then `0.28mm_extra_draft` with `sparse_infill_pattern = "lightning"` for solid decorative parts, then scale.
+  - cerberus-snarl's side heads went from 7.5 h to 1 h 39 m (head only, Side Scale 0.35, nose up).
+  - Measure scale by scaling the pack STL in a `/tmp` copy of the pack and slicing that copy. The real pack's `results.json` stays clean.
+  - Small parts that are each limited by layer time print faster together. With the cooling floor shared, two side heads took 2 h 59 m on one plate against 2 × 1 h 49 m. If the cap allows, nest the per-part collections under one parent (`Sides/Side_L`, `Sides/Side_R`) and pack the parent.
+  - Switching filament barely helps once the layer-time floor is shared. The same two-head plate in PLA Basic (4 s minimum layer time vs 12 s, 21 vs 15 mm³/s) sliced at 2 h 39 m against 2 h 59 m in PETG, because travel, supports and walls run at the machine's limits either way.
+  - When Bambu Studio shows a much longer time than the slice (cerberus-snarl: about 4 h vs 2 h 59 m), it has re-sliced with its defaults: 0.20 Standard, grid infill, supports off. Print the `.gcode.3mf` as opened (supports show only in Preview), or set the process to match the pack's `session.toml`.
+- **Several separate prints from one model:** use one collection per print (`Side_L`, `Side_R`) and `blend print-pack <m> --collection Side_L` (output in `print/side_l/`). A parent collection (`Sides`) packs them together.
+  - Keep them all out of the `[print] collection`: `all_objects` includes child collections, so nesting under `Print` adds them to the main pack.
+  - `[print.Side_L]` and `[[print.Side_L.part]]` hold that pack's own intent and rules.
+- **A part glued onto an already-printed part:** model it in place and subtract the host from its back, which leaves a saddle that fits the host. cerberus-snarl's side heads use this on the mask's side lobes.
+  - Subtract the host's **solid** (the pre-shell body), not only the printed shell. A shell-only carve leaves material inside a hollow host: 7.8 cm³ inside the mask's lobe, where the strap runs.
+  - Sink the cut-off back face a few mm under the host's surface so the carve replaces it everywhere; otherwise the edges leave glue gaps.
+  - Bake the part in its print frame, saddle down. `print-pack` rules are static, but the pose is a Control empty.
+  - Check the saddle in place: glue area within 0.3 mm of the host, clearance to any slot or strap path, and any sight lines it must not cross.
 
 ## Models
 - art-dealers-logo (2026-10-21): an AMS inlay (`Logo_Face` into `Logo_Base`) kept in place, packed from a hidden Print collection driven from a display `Logo`. It was printed all matte black (1 h 42 min, 55.6 g) when no white PLA was loaded.
 - print-spec/1 (2026-10-11): intent, coupons, joints and the results.json round trip with the bambi plugin.
 - witch-frame (2026-10-11): the tenons are laid flat via `flat`, plus a separate clearance-coupon pack (9 parts, 1 plate).
 - cerberus-snarl (2026-10-30): one-piece mask printed back-down (`rotate = [-90, 0, 0]`), chosen by measured overhang; strap hardware and assembly in `[print]`.
+- cerberus-snarl (2026-10-31): head-only side heads as two packs (`Side_L` and `Side_R`), glued to the printed mask by a saddle carved from it. Each is baked saddle-down in the print frame and kept under 2 h using the time-per-height profile.
 - witch-frame (2026-10-10): 4 corner pieces, 4 butterfly keys and 8 turn clips, 363.7 cm³, 4 suggested plates.
