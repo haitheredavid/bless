@@ -7,17 +7,21 @@ so `blend repl` and the agent can be connected at the same time.
 """
 
 import json
+import os
 import socket
 import time
 
 PORT = 9876
+# Same variable blender-mcp reads, so `blend` and the agent reach the same Blender
+# (e.g. host.docker.internal when running in a container).
+HOST = os.environ.get("BLENDER_HOST", "localhost")
 
 
 class BridgeError(RuntimeError):
     pass
 
 
-def listening(port: int = PORT, host: str = "localhost") -> bool:
+def listening(port: int = PORT, host: str = HOST) -> bool:
     try:
         socket.create_connection((host, port), timeout=0.5).close()
     except OSError:
@@ -35,7 +39,7 @@ def wait_listening(port: int = PORT, seconds: float = 90.0) -> bool:
 
 
 class Bridge:
-    def __init__(self, port: int = PORT, host: str = "localhost", timeout: float = 600):
+    def __init__(self, port: int = PORT, host: str = HOST, timeout: float = 600):
         self.addr = (host, port)
         self.timeout = timeout
         self.sock: socket.socket | None = None
@@ -51,7 +55,9 @@ class Bridge:
             try:
                 self.sock = socket.create_connection(self.addr, timeout=5)
             except OSError as e:
-                raise BridgeError(f"no Blender on port {self.addr[1]}: {e}") from e
+                raise BridgeError(
+                    f"no Blender on {self.addr[0]}:{self.addr[1]}: {e}"
+                ) from e
             self.sock.settimeout(self.timeout)
         try:
             self.sock.sendall(json.dumps({"type": kind, "params": params}).encode())
