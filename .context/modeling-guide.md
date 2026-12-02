@@ -17,10 +17,12 @@ Conventions for how a model is built so it stays editable by hand and rebuildabl
 | **Work** | procedure | cleared and rebuilt; cutters, helpers, explore grids | no |
 | **Notes** | procedure | dimension lines, GP callouts | only in `views` that include it |
 | **Ref** | user | never touched | only in `views` that include it |
+| **Ref/Context** | `kit.blosm` (links only) | never | live/F12 only; studio views skip it |
 
 - Control holds the *inputs* the user shapes by hand: profile and path curves, empties, GP sketches, dimension anchors.
 - Model objects are procedural: a GN modifier reads Control objects and exposes params as modifier inputs.
 - Reshape a Control curve or change a modifier input, and everything stays live. Applying a modifier is an explicit **detach**: say so and log it.
+- Context layers in Ref/Context are linked instances of gitignored `out/context/<layer>.blend`. Re-create them with `workflows/site-context.md`; move them as one piece via `CTX_Site`.
 
 ## Geometry Nodes conventions
 

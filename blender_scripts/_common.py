@@ -53,13 +53,18 @@ def model_objects(
     """Visible objects of `types` in the Model collection (or `collection`, e.g. Print)
     and its children.
 
-    Falls back to every visible object of those types when the scene has no such
-    collection, so older or hand-made files still work.
+    Falls back to every visible object of those types outside Ref when the scene has
+    no such collection, so older or hand-made files still work.
     """
     scene = scene or bpy.context.scene
     layer = scene.view_layers[0]
     coll = bpy.data.collections.get(collection or MODEL)
-    pool = coll.all_objects if coll and coll.all_objects else scene.objects
+    if coll and coll.all_objects:
+        pool = coll.all_objects
+    else:
+        ref = bpy.data.collections.get(REF)
+        skip = set(ref.all_objects) if ref else set()
+        pool = [o for o in scene.objects if o not in skip]
     return [o for o in pool if o.type in types and o.visible_get(view_layer=layer)]
 
 
