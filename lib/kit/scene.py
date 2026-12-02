@@ -3,6 +3,7 @@
 import bpy
 
 MODEL, WORK, REF = "Model", "Work", "Ref"
+CONTEXT = "Context"  # Ref/Context: linked site context (kit.blosm)
 CONTROL, NOTES = "Control", "Notes"  # user-owned inputs; annotations (views only)
 PARTS = (
     "Print"  # fabrication parts (sections, keys); `blend export` [export] collection
@@ -81,7 +82,12 @@ def fit_viewport(near_m: float = 0.0001, far_m: float = 10.0) -> None:
     """Set every 3D view's clip range in real distance (default 0.1 mm to 10 m), scaled
     by the file's unit scale. Blender's defaults are in Blender units (0.01-1000 BU), so
     in an mm file they're 0.01 mm-1 m: the far side of a model clips away when zooming
-    out. Runs in build_all and works headless (screens are saved with the file)."""
+    out. With a site context linked (Ref/Context) the range is at least 0.1 m-10 km:
+    a 0.1 mm near clip leaves ~100 m of depth precision at 400 m, so terrain draws
+    over roofs. Runs in build_all and works headless (screens are saved with the file)."""
+    ctx = bpy.data.collections.get((CONTEXT, None))
+    if ctx is not None and ctx.objects:
+        near_m, far_m = max(near_m, 0.1), max(far_m, 10000.0)
     per_bu = bpy.context.scene.unit_settings.scale_length or 1.0  # metres per BU
     for screen in bpy.data.screens:
         for area in screen.areas:
