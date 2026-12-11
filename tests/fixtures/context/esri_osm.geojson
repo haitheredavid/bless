@@ -1,0 +1,82 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -71.098,
+       42.3474
+      ],
+      [
+       -71.0978,
+       42.3474
+      ],
+      [
+       -71.0978,
+       42.3476
+      ],
+      [
+       -71.098,
+       42.3476
+      ],
+      [
+       -71.098,
+       42.3474
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "osm_id2": "123456",
+    "name": null,
+    "building": "yes",
+    "height": 30.5,
+    "building_levels": "3"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -71.099,
+       42.3474
+      ],
+      [
+       -71.0988,
+       42.3474
+      ],
+      [
+       -71.0988,
+       42.3476
+      ],
+      [
+       -71.099,
+       42.3476
+      ],
+      [
+       -71.099,
+       42.3474
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "osm_id2": "789012",
+    "name": null,
+    "building": "yes",
+    "height": null,
+    "building_levels": "4"
+   }
+  }
+ ],
+ "properties": {
+  "exceededTransferLimit": false
+ }
+}

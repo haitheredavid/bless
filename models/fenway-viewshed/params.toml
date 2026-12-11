@@ -1,0 +1,18 @@
+# GN inputs for this model. kit.params pushes [base] (merged with a variant's overrides)
+# into the matching modifier inputs by socket name. Keys are the GN input names;
+# "Obj/Input" scopes a key to one object.
+
+[base]
+"DSN_Massing_A/Height" = 45.0
+Sink = 1.0
+"Crown Scale" = 1.0
+"Observer Spacing" = 10.0
+"Eye Height" = 1.6
+"Target Sample Density" = 0.25
+"Point Radius" = 0.6
+
+[variants.low]
+"DSN_Massing_A/Height" = 25.0
+
+[variants.tall]
+"DSN_Massing_A/Height" = 90.0

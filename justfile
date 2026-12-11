@@ -63,6 +63,10 @@ session model name *flags:
 history model *flags:
     {{blend}} history "$@"
 
+# fetch site context into models/<m>/data/ (--only terrain,ortho,buildings,trees)
+context model *flags:
+    {{blend}} context fetch "$@"
+
 # --- outputs -------------------------------------------------------------------
 
 # mesh health of the Model collection (--strict also fails non-manifold/transforms)
