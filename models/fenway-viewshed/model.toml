@@ -1,0 +1,110 @@
+name = "fenway-viewshed"
+created = "2026-11-30"
+intent = "Fenway (Boston) viewshed base: layered blockers (terrain, buildings, foliage), landmark targets, a design massing on a user-placed site, and observer/target/custom point sets; built from public GIS data or by hand."
+status = "active"             # active | done (`blend model done` sets it)
+workflows = ["mcp-modeling-loop", "gn-patterns", "render-views-and-sections"]
+tags = ["viewshed", "urban", "context", "gis", "massing"]
+
+[units]                       # applied by `blend model new`; 1 Blender unit = 1 m by default
+scale_length = 1.0            # 0.001 + length_unit = "MILLIMETERS" for mm-scale work
+length_unit = "METERS"
+
+[export]                      # `blend export`
+formats = ["glb"]             # any of glb, fbx, obj, stl, 3mf (3mf needs an exporter add-on)
+# split = false               # one file per Model object instead of one combined file
+
+[render]                      # `blend render` studio still -> render.png
+# framing = "fit"             # fit: fill the frame; wide: show the floor around it
+# scene = "Scene"             # scene to render (default: the saved one)
+
+# [[views]]                   # `blend views` -> out/views/<name>.png; repeat per shot
+# name = "front"
+# azimuth = -90               # degrees around Z (-90 = from -Y); elevation 0..89
+# elevation = 0
+# upright = true              # stand the model up (+Z face toward the camera side, -Y)
+# include = ["Ref"]           # also render these collections' meshes (e.g. proxies)
+# zoom = 1.0                  # > 1 crops in on target ([x, y, z] in model coordinates)
+
+[[views]]
+name = "aerial"
+azimuth = -120
+elevation = 35
+[[views]]
+name = "plan"
+azimuth = -90
+elevation = 89
+[[views]]
+name = "site"
+azimuth = -135
+elevation = 30
+zoom = 3.0
+target = [100, 100, 20]
+
+[print]                       # `blend print-pack` -> print/ handoff for a printing agent
+collection = "Print"          # what gets baked (Model if you don't split parts)
+bed = 256                     # mm, square (Bambu Lab P1S)
+# printer = "Bambu Lab P1S"
+# material = "PLA"
+# orientation = "as modelled: lowest face on the bed"
+# hardware = []
+# assembly = []
+# feedback_applied = []      # results.json recommendation ids taken (`blend print-results`)
+# feedback_declined = []     # ...or turned down; re-pack after editing
+
+# [[print.part]]              # per-part intent; fnmatch `match`, later entries win key by key
+# match = "Piece_*"
+# supports = "none"           # none | auto | build-plate | everywhere
+# supports_why = ""
+# filament = 1
+# colour = "single"           # single | ams | glue-in | paint | engrave
+# into = "Body"               # colour host for ams inlays / glue-in pockets
+# rotate = [90, 0, 0]         # Euler XYZ degrees, applied before laying on the bed
+# flat = true                 # largest face down (beats rotate)
+# orientation_why = ""
+
+# [[print.filament]]          # multi-material only
+# id = 1
+# role = "body"
+# material = "pla"
+# color = "#111111"
+# profile_hint = "pla_basic"  # a bambi filament profile
+
+# [[print.coupon]]            # fit test; lives in the pack that prints it
+# id = "tenon"
+# param = "builders/joinery.py:TENON_CLEAR"
+# values = [0.10, 0.15, 0.20]
+# parts = { "0.10" = ["Coupon_C10_*"], "0.15" = ["Coupon_C15_*"], "0.20" = ["Coupon_C20_*"] }
+# rule = "tightest that slides in by hand"
+
+# [print.Coupon]              # `blend print-pack <m> --collection Coupon` -> print/coupon/
+# orientation = ""            # replaces orientation/flat/hardware/assembly/intent/feedback_*;
+                              # [[print.Coupon.part]] etc. replace the inherited arrays
+
+[site]                        # `blend context fetch`; local transverse Mercator at lon/lat, metres, +Y true north
+lon = -71.0985                # Fenway Park centroid
+lat = 42.3469
+size = 1200                   # square side, m
+grid = 5                      # terrain spacing, m
+source = "boston"             # boston | osm
+context = "hand"              # what build_all builds: data | hand | both
+# parts / upright / speckle   # Pages viewer keys share this table (see the template)
+
+[[site.target]]
+name = "CitgoSign"
+kind = "sign"
+bld_id = "B018592"
+width = 18.3                  # 60 ft square sign
+height = 18.3
+
+[[site.target]]
+name = "FenwayPark"
+kind = "building"
+bld_id = "B018936"               # 24 Jersey St grandstand; B018934 (4 Jersey St) is only a corner building
+
+[speckle]                     # /checkpoint publishes here; see .context/speckle-guide.md
+account = "haitheredavid@gmail.com"   # chosen by email, never the connector's default
+project_id = "de2b7457ae"     # app.speckle.systems project "blender-sessions"
+
+[turntable]                   # `blend turntable` -> out/<session>-turntable.mp4 + .gif
+frames = 120
+fps = 30

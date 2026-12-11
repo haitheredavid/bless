@@ -12,7 +12,7 @@ from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
 
-from blend import blender, bridge, gallery, grid, printpack, printresults
+from blend import blender, bridge, context, gallery, grid, printpack, printresults
 from blend import model as models
 from blend import site as sites
 from blend.config import ROOT, get_settings
@@ -21,8 +21,12 @@ from blend.steplog import StepLog
 app = typer.Typer(no_args_is_help=True, help="Blender models, iterated in sessions.")
 model_app = typer.Typer(no_args_is_help=True, help="Create, list and close models.")
 session_app = typer.Typer(no_args_is_help=True, help="Per-sitting session notes.")
+context_app = typer.Typer(
+    no_args_is_help=True, help="Site context data for viewshed models."
+)
 app.add_typer(model_app, name="model")
 app.add_typer(session_app, name="session")
+app.add_typer(context_app, name="context")
 console = Console()
 
 README = ROOT / "README.md"
@@ -331,6 +335,67 @@ def history(
             st.speckle_version or "-",
         )
     console.print(table)
+
+
+# --- site context -------------------------------------------------------------
+
+
+@context_app.command("fetch")
+def context_fetch(
+    ref: ModelArg,
+    only: Annotated[
+        str, typer.Option(help="Comma list of layers: terrain,ortho,buildings,trees.")
+    ] = "",
+) -> None:
+    """Download and project [site] layers into models/<m>/data/."""
+    s = _model(ref)
+    try:
+        context.site_from_config(s.config)
+    except ValueError as e:
+        console.print(f"[red]{escape(str(e))}[/red]")
+        raise typer.Exit(1)
+    layers = {x.strip() for x in only.split(",") if x.strip()} or set(context.LAYERS)
+    unknown = layers - set(context.LAYERS)
+    if unknown:
+        console.print(
+            f"[red]unknown layer(s) {', '.join(sorted(unknown))}; "
+            f"use {','.join(context.LAYERS)}[/red]"
+        )
+        raise typer.Exit(1)
+    results = context.fetch(s, layers)
+    table = Table("layer", "result")
+    for layer, result in results.items():
+        style = "red" if result.startswith("failed") else "green"
+        table.add_row(layer, f"[{style}]{escape(result)}[/{style}]")
+    console.print(table)
+    if any(r.startswith("failed") for r in results.values()):
+        raise typer.Exit(1)
+
+
+@context_app.command("points")
+def context_points(
+    ref: ModelArg,
+    csv: Path,
+    name: Annotated[str, typer.Option(help="Point set name (default: CSV stem).")] = "",
+) -> None:
+    """Custom point set from a CSV (lon,lat[,z] or x,y[,z]) -> data/points/<name>.json."""
+    s = _model(ref)
+    try:
+        slug = models.slugify(name or csv.stem)
+        pts = context.write_points(s, csv, slug)
+    except (ValueError, OSError) as e:
+        console.print(f"[red]{escape(str(e))}[/red]")
+        raise typer.Exit(1)
+    console.print(
+        f"[green]wrote[/green] data/points/{slug}.json: {len(pts['xyz'])} points, "
+        f"attrs {', '.join(pts['attrs']) or '-'}"
+    )
+    if pts["skipped"]:
+        console.print(
+            f"[yellow]skipped non-numeric columns: {', '.join(pts['skipped'])}[/yellow]"
+        )
+    if pts["outside"]:
+        console.print(f"[yellow]{pts['outside']} points outside the square[/yellow]")
 
 
 # --- outputs ----------------------------------------------------------------

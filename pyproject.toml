@@ -8,10 +8,13 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "numpy>=2.3",
     "pillow>=12.3.0",
     "prompt-toolkit>=3.0.53",
     "pydantic-settings>=2.15.0",
+    "pyproj>=3.7",
     "rich>=15.0.0",
+    "shapely>=2.1",
     "typer>=0.27.3",
 ]
 
@@ -33,3 +36,7 @@ dev = [
 [tool.ty.environment]
 # lib/ and blender_scripts/ go on sys.path at runtime (builders, headless scripts).
 extra-paths = ["lib", "blender_scripts"]
+
+[tool.ruff]
+# step logs are verbatim recordings of live MCP steps (`blend` StepLog); keep them as run
+extend-exclude = ["models/*/log"]
