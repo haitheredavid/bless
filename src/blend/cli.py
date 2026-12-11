@@ -211,7 +211,7 @@ def repl(
     if not bridge.listening(port):
         if not (open_ and s):
             console.print(
-                f"[red]no Blender on port {port}: `just open <model>` first, "
+                f"[red]no Blender on port {port}: `mise run open <model>` first, "
                 "or `blend repl <model> --open`[/red]"
             )
             raise typer.Exit(1)

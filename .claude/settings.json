@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(just:*)",
+      "Bash(mise run:*)",
+      "Bash(mise tasks:*)",
       "Bash(uv run:*)",
       "mcp__blender__get_addon_status",
       "mcp__blender__get_scene_info",

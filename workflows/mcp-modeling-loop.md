@@ -6,14 +6,14 @@ The base loop for building a model in a live Blender through blender-mcp: small 
 - Every session. Other workflows plug into step 3.
 
 ## Steps
-1. `just open <model>` (or `just new`): the add-on bridge starts on port 9876. Only one Blender may own the port; close others first or you'll model into the wrong file.
+1. `mise run open <model>` (or `mise run new`): the add-on bridge starts on port 9876. Only one Blender may own the port; close others first or you'll model into the wrong file.
 2. `get_addon_status`, then `get_scene_info`: confirm the right file is open (`bpy.data.filepath`) and the Model / Control / Work / Notes / Ref collections exist.
 3. Build in small `execute_blender_code` steps (one part, node group or modifier change at a time). User-shapeable inputs go in **Control**; procedural results in **Model**; cutters, helpers and blockouts in **Work**; references in **Ref**.
 4. `look` after every meaningful step. Use a small `max_size` (~512) for routine checks and go bigger only for detail review.
 5. Log each model-changing step: `uv run blend step <m> <slug> --intent "..." --code-file <f>`. The log keeps every layer of iteration.
 6. At `/wrap`, promote the steps that define the model into `builders/NN_<part>.py`, so `build_all.py` can rebuild it from scratch. Explorations stay in the log only.
-7. `bpy.ops.wm.save_mainfile()` before any `just` command, since the headless scripts read the file from disk.
-8. `just check <m>` → fix → `just render <m>`.
+7. `bpy.ops.wm.save_mainfile()` before any `mise run` task, since the headless scripts read the file from disk.
+8. `mise run check <m>` → fix → `mise run render <m>`.
 
 ## bpy
 ```python

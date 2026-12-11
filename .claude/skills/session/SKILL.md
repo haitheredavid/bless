@@ -22,7 +22,7 @@ Keep the context light. Read only what's listed in step 1. Pull in a workflow do
 
 ## 2. Connect
 
-Follow **Connect** in `blender-mcp-guide.md`: if Blender isn't open, `just open <m>`; then `get_addon_status`, `get_scene_info`, and assert `bpy.data.filepath`.
+Follow **Connect** in `blender-mcp-guide.md`: if Blender isn't open, `mise run open <m>`; then `get_addon_status`, `get_scene_info`, and assert `bpy.data.filepath`.
 
 ## 3. Loop (per user prompt)
 
@@ -38,7 +38,7 @@ Follow **Connect** in `blender-mcp-guide.md`: if Blender isn't open, `just open 
 5. Param changes the user accepts go back into `params.toml`.
 6. To compare options, build a variant grid (`workflows/variant-grid-exploration.md`) and let the user pick.
 
-Save (`bpy.ops.wm.save_mainfile()`) before any `just` command. When the user says "checkpoint", follow the `checkpoint` skill.
+Save (`bpy.ops.wm.save_mainfile()`) before any `mise run` task. When the user says "checkpoint", follow the `checkpoint` skill.
 
 ## 4. Close the sitting
 

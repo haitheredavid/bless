@@ -7,8 +7,8 @@ Publish a model to the Pages gallery (site/, `haitheredavid.github.io/bless/`): 
 - After a geometry change to a model that's already published (it has `web/model.glb`).
 
 ## Steps
-1. Save the live file, then `just site-export <m>`. It writes `models/<m>/web/model.glb` (the Model collection) and `web/parts.glb` (`[site] parts`, default the `[print]` collection; skipped if that collection doesn't exist).
-2. `just site-dev` gathers every model with a `web/model.glb` into `site/public/` (`blend site`) and serves the site at `http://localhost:5173/bless/`. Check the model page: upright, framed, and the parts toggle explodes cleanly.
+1. Save the live file, then `mise run site-export <m>`. It writes `models/<m>/web/model.glb` (the Model collection) and `web/parts.glb` (`[site] parts`, default the `[print]` collection; skipped if that collection doesn't exist).
+2. `mise run site-dev` gathers every model with a `web/model.glb` into `site/public/` (`blend site`) and serves the site at `http://localhost:5173/bless/`. Check the model page: upright, framed, and the parts toggle explodes cleanly.
 3. Commit `web/*.glb` (LFS). A push to `main` that touches `models/*/web/`, `render.png`, `model.toml` or `site/` redeploys through `.github/workflows/pages.yml`.
 
 ## Config

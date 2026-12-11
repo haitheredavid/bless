@@ -2,14 +2,14 @@
 
 ## Commands
 
-`just` wraps the common commands; run `just` to list them. The CLI is `uv run blend ...`.
+`mise.toml` pins tools (uv, node, pnpm) and wraps the common commands as tasks; `mise tasks` lists them, `mise run <task> [args]` runs one (extra args go to the end of the command). The CLI is `uv run blend ...`.
 
-- `just ci` - ruff check + format check + pytest.
-- `just fmt` - auto-fix lint and format.
-- `just open <m>` - open a model's `.blend` (MCP bridge auto-starts).
-- `just check|export|render|views|turntable <m>` - headless runs against the saved file.
-- `just wrap <m>` - check, export, render.
-- `just site-export <m>`, `just site-dev`, `just site-build` - the Pages gallery (see `workflows/web-demo.md`).
+- `mise run ci` - ruff check + format check + pytest.
+- `mise run fmt` - auto-fix lint and format.
+- `mise run open <m>` - open a model's `.blend` (MCP bridge auto-starts).
+- `mise run check|export|render|views|turntable <m>` - headless runs against the saved file.
+- `mise run wrap <m>` - check, export, render.
+- `mise run site-export <m>`, `mise run site-dev`, `mise run site-build` - the Pages gallery (see `workflows/web-demo.md`).
 
 ## Code areas
 
@@ -25,7 +25,7 @@
 ## Python style
 
 - ruff for lint and format. Type hints on public functions.
-- ty for type checking (`uv run ty check`, not part of `just ci`). Dev group carries `fake-bpy-module-5.2` stubs, and `[tool.ty.environment] extra-paths` puts `lib/` and `blender_scripts/` on the import path.
+- ty for type checking (`uv run ty check`, not part of `mise run ci`). Dev group carries `fake-bpy-module-5.2` stubs, and `[tool.ty.environment] extra-paths` puts `lib/` and `blender_scripts/` on the import path.
 - omp language servers: ty + ruff (from `.venv`), marksman, and the built-in `typescript-native` for `site/`. `.omp/lsp.json` disables pyright, basedpyright and pylsp so ty is the only Python type server, and runs `typescript-native` from `site/node_modules/.bin/tsc` (TypeScript 7, `pnpm install` in `site/` first), rooted on `site/tsconfig.json`.
 - `@dataclass` for internal structures; `pydantic-settings` for config (`blend.config`).
 - Validate config early and raise a `ValueError` naming the toml key (see `Model.views()`).

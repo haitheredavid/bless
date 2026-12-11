@@ -7,7 +7,7 @@ Turn a finished model into a self-contained print pack that a printing agent (ba
 
 ## Steps
 1. Fill `[print]` in `model.toml`: collection, bed (256 for the P1S), printer, material, orientation, hardware, assembly steps. The model's top-level `intent` becomes the pack's `intent` (a `[print.<Coll>] intent` overrides it for that pack).
-2. Save the `.blend`, then run `just print-pack <m>`. It writes `models/<m>/print/`:
+2. Save the `.blend`, then run `mise run print-pack <m>`. It writes `models/<m>/print/`:
    - `parts.blend`: only the parts, modifiers baked, 1 BU = 1 mm, each on z=0, no overlaps. The exception is a part with `into` (an AMS inlay or glue-in piece): it keeps its modelled place inside its host and takes the host's rotation and move. bambi exports every visible mesh of its session `.blend`, so this file is what bambi should open as its model.
    - `stl/<part>.stl`: per-part STLs in mm.
    - `manifest.json`: the **print spec** (`print-spec/1`, bambi's `plugin/references/print-spec.md`): units, bed, material, part sizes, volumes, watertight flags, suggested plates, hardware and assembly, plus per-part intent, filaments, coupons, joints, the source commit and the feedback ids. `README.md` is the same for people.
@@ -28,10 +28,10 @@ Turn a finished model into a self-contained print pack that a printing agent (ba
 
 ## Round trip
 bambi logs every check, slice, print and coupon fit into the pack's `results.json` (`print-results/1`, bambi's `plugin/references/print-results.md`) and proposes **recommendations**: a model.toml key or a builder parameter, with a value and a reason.
-1. `just print-results <m>` (`--pack coupon`, `--json`) lists the runs (slice time, grams, process, overrides; print outcome and failures; coupon picks) and every recommendation as `pending`, `applied` or `declined`. `applied, not re-packed` means the id is in model.toml but not in the pack yet. It flags a stale slice when `session.toml`'s spec hash differs from the last slice's, or when the pack was re-packed after it.
+1. `mise run print-results <m>` (`--pack coupon`, `--json`) lists the runs (slice time, grams, process, overrides; print outcome and failures; coupon picks) and every recommendation as `pending`, `applied` or `declined`. `applied, not re-packed` means the id is in model.toml but not in the pack yet. It flags a stale slice when `session.toml`'s spec hash differs from the last slice's, or when the pack was re-packed after it.
 2. For each pending one, with the user: **apply** it (edit `model.toml` or the builder, rebuild) or **decline** it.
 3. Record the id under `[print] feedback_applied` / `feedback_declined` (or in `[print.<Coll>]` for that pack: ids are per pack, so they never inherit).
-4. Re-pack (`just print-pack <m> [--collection X]`). The new spec carries the ids, and bambi's `plan` shows them closed and the last slice stale.
+4. Re-pack (`mise run print-pack <m> [--collection X]`). The new spec carries the ids, and bambi's `plan` shows them closed and the last slice stale.
 
 ## Gotchas
 - **Units:** the pack is always normalised to mm, whatever the source file's units. STL has no units: slicers read the numbers as mm.

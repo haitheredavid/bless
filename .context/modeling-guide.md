@@ -50,7 +50,7 @@ Conventions for how a model is built so it stays editable by hand and rebuildabl
 
 ## Command line
 
-`just repl [model]` (or `blend repl <m> --open` to launch Blender too) is a command prompt in the terminal for the live Blender, over the same bridge as the agent:
+`mise run repl [model]` (or `blend repl <m> --open` to launch Blender too) is a command prompt in the terminal for the live Blender, over the same bridge as the agent:
 
 - A line whose first word is a command runs as a call: `gn Frame Depth 40` -> `gn("Frame", "Depth", 40)`. Numbers, `true`/`false` and `1,2,3` are typed; quote names with spaces. Anything else is Python (`C`, `D`, `bpy`, `kit`), in a namespace that persists between inputs.
 - Blender commands: `help`, `ls [pattern]`, `sel <names>`, `zoom`, `gn [obj] [input] [value]`, `save`. Add one with `@command` in `lib/cmdline/commands.py`, then `reset` to reload.

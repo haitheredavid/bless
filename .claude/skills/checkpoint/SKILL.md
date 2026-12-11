@@ -15,7 +15,7 @@ Read `.context/speckle-guide.md` first.
    - confirm the connector is loaded;
    - `kit.speckle.config()` must name the account `haitheredavid@gmail.com`. Never publish with any other account.
 2. **Variant:** if it isn't `base`, `kit.params.apply("<variant>")` first, then re-apply `base` afterwards.
-3. Save, then run `just check <m>`. Stop on failures unless the user accepts them.
+3. Save, then run `mise run check <m>`. Stop on failures unless the user accepts them.
 4. **Publish** (MCP):
    ```python
    from kit import speckle
