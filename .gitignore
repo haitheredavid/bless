@@ -30,5 +30,6 @@ refs/
 # pages site (site/.gitignore has the rest)
 node_modules/
 
-# herdr-app runtime state (sessions, snapshots, pins)
-.bless/
+# herdr-app runtime state: snapshots, pins, cameras, lasso stay local; sessions/ is committed
+.bless/*
+!.bless/sessions/
