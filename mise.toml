@@ -1,0 +1,151 @@
+# Tools and tasks. `mise tasks` lists them; `mise run <task> [args]`.
+# Extra args go to the end of a task's (last) command.
+
+[tools]
+uv = "latest"
+node = "24"
+pnpm = "11.5.1"
+
+# --- setup / dev -------------------------------------------------------------
+
+[tasks.setup]
+description = "install deps, create .env if missing"
+run = ["uv sync", "test -f .env || cp .env.example .env"]
+
+[tasks.addon]
+description = "install/update the MCP for Blender add-on (then restart Blender)"
+run = "uvx mcp-for-blender install-addon"
+
+[tasks.test]
+description = "run tests"
+run = "uv run pytest"
+
+[tasks.lint]
+description = "lint + format check"
+run = ["uv run ruff check .", "uv run ruff format --check ."]
+
+[tasks.fmt]
+description = "auto-fix lint + format"
+run = ["uv run ruff check --fix .", "uv run ruff format ."]
+
+[tasks.ci]
+description = "lint + tests"
+run = ["uv run ruff check .", "uv run ruff format --check .", "uv run pytest"]
+
+# --- models and sessions -----------------------------------------------------
+
+[tasks.new]
+description = "create models/<name>/ and open it in Blender (--unit m|cm|mm)"
+usage = '''
+arg "<name>"
+flag "--unit <unit>" default="m"
+'''
+run = [
+  "uv run blend model new ${usage_name?} --unit ${usage_unit?}",
+  "uv run blend open ${usage_name?}",
+]
+
+[tasks.ls]
+description = "list models"
+run = "uv run blend model ls"
+
+[tasks.open]
+description = "open a model's model.blend (MCP bridge auto-starts)"
+run = "uv run blend open"
+
+[tasks.repl]
+description = "command prompt for the live Blender (commands or Python; --open launches it)"
+run = "uv run blend repl"
+
+[tasks.session]
+description = "start a session note for a model: <model> <name> (--goal \"...\")"
+run = "uv run blend session new"
+
+[tasks.history]
+description = "a model's step timeline (--last N)"
+run = "uv run blend history"
+
+[tasks.context]
+description = "fetch site context into models/<m>/data/ (--only terrain,ortho,buildings,trees)"
+run = "uv run blend context fetch"
+
+# --- outputs -------------------------------------------------------------------
+
+[tasks.check]
+description = "mesh health of the Model collection (--strict also fails non-manifold/transforms)"
+run = "uv run blend check"
+
+[tasks.export]
+description = "export the Model collection to exports/ (--formats glb,fbx,obj,stl,3mf --split)"
+run = "uv run blend export"
+
+[tasks.render]
+description = "studio render -> models/<m>/render.png + README gallery (--framing fit|wide)"
+run = "uv run blend render"
+
+[tasks.turntable]
+description = "360° turntable -> models/<m>/out/<m>-turntable.mp4 + .gif"
+run = "uv run blend turntable"
+
+[tasks.animate]
+description = "render the scene's own animation (kit.anim keys) -> models/<m>/out/animation.mp4 + .gif"
+run = "uv run blend animate"
+
+[tasks.views]
+description = "render the model's [[views]] studio shots -> models/<m>/out/views/ (--only NAME)"
+run = "uv run blend views"
+
+[tasks.variants]
+description = "render every params.toml variant with one shot -> models/<m>/out/variants.png (--view NAME)"
+run = "uv run blend variants"
+
+[tasks.print-pack]
+description = "bake the Print parts into models/<m>/print/ for the printing agent (bambi) (--collection X)"
+run = "uv run blend print-pack"
+
+[tasks.print-results]
+description = "what bambi logged for a print pack: runs + recommendations (--pack coupon --json)"
+run = "uv run blend print-results"
+
+[tasks.patterns-lib]
+description = "build lib/patterns into assets/patterns.blend (GN groups as assets)"
+run = "uv run blend patterns-lib"
+
+[tasks.render-scene]
+description = "build assets/studio.blend, the scene render/turntable use (--overwrite discards hand edits)"
+run = "uv run blend render-scene"
+
+[tasks.gallery]
+description = "rewrite the README gallery from every model's render.png"
+run = "uv run blend gallery"
+
+# --- pages site (site/, served at haitheredavid.github.io/bless) -------------
+
+[tasks.site-export]
+description = "web GLBs for the Pages viewer -> models/<m>/web/{model,parts}.glb"
+run = "uv run blend export --web"
+
+[tasks.site-dev]
+description = "gather web exports into site/public, then serve the site locally"
+run = ["uv run blend site", "pnpm -C site install", "pnpm -C site dev"]
+
+[tasks.site-build]
+description = "production build of the site -> site/dist"
+run = ["uv run blend site", "pnpm -C site install --frozen-lockfile", "pnpm -C site build"]
+
+[tasks.wrap]
+description = "check -> export -> render"
+usage = 'arg "<model>"'
+run = [
+  "uv run blend check ${usage_model?}",
+  "uv run blend export ${usage_model?}",
+  "uv run blend render ${usage_model?}",
+]
+
+[tasks.done]
+description = "mark a model done and refresh the gallery"
+run = "uv run blend model done"
+
+[tasks.workflows]
+description = "workflows/ docs and the models that use each"
+run = "uv run blend workflows"

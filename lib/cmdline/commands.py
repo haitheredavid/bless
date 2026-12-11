@@ -132,7 +132,7 @@ def gn(obj=None, name=None, value=None):
 
 @command
 def save():
-    """Save the open .blend (do this before any `just` command)."""
+    """Save the open .blend (do this before any `mise run` task)."""
     if not bpy.data.filepath:
         print("file has never been saved; use File > Save As")
         return

@@ -20,7 +20,7 @@ Live dimension lines (GN) between Control anchors, in the Notes collection. They
    elevation = 60
    include = ["Notes"]
    ```
-   Then run `just views <m>`.
+   Then run `mise run views <m>`.
 4. Tune one dimension through its `GN_Dimension` modifier inputs: Offset, Text Size, Decimals, Suffix.
 
 ## Gotchas

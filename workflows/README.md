@@ -2,11 +2,11 @@
 
 Reusable Blender techniques distilled from sessions. Read the relevant ones before modeling (`/model` and `/session` do this). Write new ones or update existing ones when a session ends (`/wrap` does this; see `.context/writing-workflows.md`). Start each new doc from `_template.md`.
 
-`just workflows` lists each doc with the models that use it, read from `workflows = [...]` in each `model.toml`.
+`mise run workflows` lists each doc with the models that use it, read from `workflows = [...]` in each `model.toml`.
 
 | workflow | summary |
 |---|---|
-| [mcp-modeling-loop](mcp-modeling-loop.md) | The base loop: small MCP code steps, `look` often, persist in builders/, save before `just` |
+| [mcp-modeling-loop](mcp-modeling-loop.md) | The base loop: small MCP code steps, `look` often, persist in builders/, save before `mise run` |
 | [ring-sweep-frame](ring-sweep-frame.md) | Watertight profiled frame/bezel from same-count rings bridged in a loop; freeform outline, parametric profile |
 | [variant-grid-exploration](variant-grid-exploration.md) | Lay param variants side by side via a non-NN `explore.py`, `look`, and let the user pick |
 | [print-fit-and-sectioning](print-fit-and-sectioning.md) | Rabbet stacks (glazing/art/board), turn-clip pockets, skin asserts, splitting for the printer bed |
@@ -17,6 +17,6 @@ Reusable Blender techniques distilled from sessions. Read the relevant ones befo
 | [dimensions-and-annotation](dimensions-and-annotation.md) | Live GN dimension lines on Control anchors in Notes; annotated `views` |
 | [animation](animation.md) | `kit.anim` param sweeps and exploded views, rendered with `blend animate` |
 | [print-handoff](print-handoff.md) | `blend print-pack`: baked mm parts.blend + STLs + manifest for the printing agent (bambi) |
-| [web-demo](web-demo.md) | `just site-export` + `blend site`: publish a model to the Pages gallery (R3F viewer, exploded print parts) |
+| [web-demo](web-demo.md) | `mise run site-export` + `blend site`: publish a model to the Pages gallery (R3F viewer, exploded print parts) |
 | [site-context](site-context.md) | Blosm terrain, OSM massing/ground and Google/any 3D Tiles around a model, linked into Ref from gitignored out/context/ |
 | [image-logo-relief](image-logo-relief.md) | Logo image → traced Control curves (skimage) → two-colour GN relief/tray; stroke measurement, outline grow, sliver trim |

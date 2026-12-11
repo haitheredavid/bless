@@ -22,16 +22,17 @@ Agent context lives in [`AGENTS.md`](AGENTS.md) and [`.context/`](.context/). Wh
 
 ### setup
 
-macOS again. You'll need Blender, [uv](https://docs.astral.sh/uv/), [just](https://github.com/casey/just) and ffmpeg (for turntables):
+macOS again. You'll need Blender, [mise](https://mise.jdx.dev) (pins uv, node and pnpm, and runs the tasks) and ffmpeg (for turntables):
 
 ```sh
 brew install --cask blender
-brew install uv just ffmpeg git-lfs
+brew install mise ffmpeg git-lfs
 git lfs install
-just setup
+mise install
+mise run setup
 ```
 
-`just addon` installs or updates the MCP for Blender add-on (`uvx mcp-for-blender install-addon`). Restart Blender afterwards, because of course. The MCP server itself is wired up in `.mcp.json`.
+`mise run addon` installs or updates the MCP for Blender add-on (`uvx mcp-for-blender install-addon`). Restart Blender afterwards, because of course. The MCP server itself is wired up in `.mcp.json`.
 
 ### the agentic spice
 
@@ -42,28 +43,28 @@ In Claude Code (omp: `/new-model`, `/work`, `/checkpoint`, `/wrap`, symlinked fr
 - `/checkpoint [msg]`: publish a Speckle version of whatever state it's in
 - `/wrap`: promote steps into builders, then check, export and render. It also distills `workflows/`, checkpoints and offers a commit. Basically cleaning up after the party
 
-bambi is enabled here as a Claude Code plugin; omp loads its skills from the sibling `../bambi` checkout via `.omp/config.yml` and needs `uv tool install --editable ../bambi` for the CLI. `just print-pack <model>` writes a print pack and `/bambi:print models/<model>` (omp: `/skill:print models/<model>`) takes it from there. See [`workflows/print-handoff.md`](workflows/print-handoff.md).
+bambi is enabled here as a Claude Code plugin; omp loads its skills from the sibling `../bambi` checkout via `.omp/config.yml` and needs `uv tool install --editable ../bambi` for the CLI. `mise run print-pack <model>` writes a print pack and `/bambi:print models/<model>` (omp: `/skill:print models/<model>`) takes it from there. See [`workflows/print-handoff.md`](workflows/print-handoff.md).
 
-### recipes
+### tasks
 
-The `justfile` wraps the common commands:
+`mise.toml` wraps the common commands; `mise run <task> [args]` runs one:
 
 ```sh
-just                       # list recipes
-just new teapot            # new model + model.blend (metres; --unit mm for small parts), opened in Blender
-just session teapot spout  # start a session note
-just history teapot        # step timeline across sessions
-just check teapot          # mesh health: loose geo, degenerate faces, flipped normals, transforms
-just export teapot         # Model collection -> exports/*.glb (fbx/obj via [export] or --formats)
-just render teapot         # studio render -> render.png + gallery below
-just views teapot          # [[views]] shots -> out/views/
-just turntable teapot      # 360° mp4 + gif in out/
-just workflows             # workflow docs and the models that use them
+mise tasks                     # list tasks
+mise run new teapot            # new model + model.blend (metres; --unit mm for small parts), opened in Blender
+mise run session teapot spout  # start a session note
+mise run history teapot        # step timeline across sessions
+mise run check teapot          # mesh health: loose geo, degenerate faces, flipped normals, transforms
+mise run export teapot         # Model collection -> exports/*.glb (fbx/obj via [export] or --formats)
+mise run render teapot         # studio render -> render.png + gallery below
+mise run views teapot          # [[views]] shots -> out/views/
+mise run turntable teapot      # 360° mp4 + gif in out/
+mise run workflows             # workflow docs and the models that use them
 ```
 
 ## models
 
-Every `just render` drops a fresh tile here. Click one for its brief; hover for what the hell it's supposed to be.
+Every `mise run render` drops a fresh tile here. Click one for its brief; hover for what the hell it's supposed to be.
 
 <!-- gallery:start -->
 <p align="center">

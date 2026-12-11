@@ -12,7 +12,7 @@ Named studio shots (`blend views`), matching cameras inside the .blend, and a li
    - `upright = true` stands the model up (+Z face turned to −Y), like a frame on a wall.
    - `include = ["Ref"]` adds proxy meshes (art, glazing) that a normal render skips.
    - `zoom` + `target` (model coordinates) crop in on a detail.
-2. **Render:** `just views <s>` (or `--only NAME`) writes `out/views/<name>.png`. Tile them for a quick review with `ffmpeg ... tile=4x2`.
+2. **Render:** `mise run views <s>` (or `--only NAME`) writes `out/views/<name>.png`. Tile them for a quick review with `ffmpeg ... tile=4x2`.
 3. **Add matching cameras to the .blend** (`builders/50_cameras.py`) so the user can press Ctrl+Numpad0 on `Cam_<name>`. For upright views, rotate the direction back with `(x, y, z) → (x, z, −y)` and use +Y as the camera's up. To let people render with F12 inside Blender, also build a Stage collection: a sweep backdrop sized from the model, sun lights (they don't care about mm scale, unlike area lights), a world, and EEVEE. Read the cameras straight from `model.toml` `[[views]]` (azimuth, elevation, zoom, target), so the in-file shots and `blend views` stay the same. Reference: `models/art-dealers-logo/builders/50_stage.py`.
 4. **Live section (`builders/60_section.py`):**
    - Copy the parts into a `Section` collection under an offset root.

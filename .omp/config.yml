@@ -11,7 +11,7 @@ bash:
   patterns:
     - match: "*printer send*--start*"
       approval: prompt
-    - match: "just print"
+    - match: "mise run print"
       approval: prompt
-    - match: "just print *"
+    - match: "mise run print *"
       approval: prompt

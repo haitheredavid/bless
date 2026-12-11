@@ -21,15 +21,16 @@ Durable context lives in `.context/` (conventions in `.context/README.md`):
 | `src/blend/` | `blend` CLI (typer, host Python 3.13). |
 | `blender_scripts/` | Headless scripts run inside Blender; bpy only; write JSON to `--result`. |
 | `lib/kit/`, `lib/patterns/` | bpy helpers and GN pattern builders for builders and live MCP code. |
-| `models/<m>/` | `model.blend`, `model.toml`, `params.toml`, `builders/`, `log/`, `sessions/`, `exports/`, `print/` (handoff pack), `web/` (Pages GLBs), `render.png`, `out/` (gitignored). |
+| `models/<m>/` | `model.blend` (local only, gitignored), `model.toml`, `params.toml`, `builders/`, `log/`, `sessions/`, `exports/`, `print/` (handoff pack; STLs and `parts.blend` local only), `web/` (Pages GLBs), `render.png`, `out/` (gitignored). |
 | `models/_template/` | Copied by `blend model new`. |
 | `workflows/` | Technique docs (`README.md` index, `_template.md`). |
-| `assets/` | `studio.blend` render studio; `patterns.blend` GN asset library. |
+| `assets/` | `studio.blend` render studio; `patterns.blend` GN asset library (both local only; rebuild with `mise run render-scene` / `patterns-lib`). |
 | `refs/<m>/` | Third-party reference images (gitignored). |
 | `docs/gallery/` | README gallery tiles, rewritten on every render. |
 | `site/` | Pages gallery (Vite + R3F) over `models/*/web/*.glb`; see `workflows/web-demo.md`. |
 | `.claude/skills/` | `/model`, `/session`, `/checkpoint`, `/wrap`. |
 | `.omp/config.yml`, `.omp/commands/`, `.omp/lsp.json` | omp project settings: bambi skills from `../bambi`, print-start approval rule, Python LSP pinned to ty + ruff, `typescript-native` from `site/`. Slash commands symlinked to the `.claude/skills/` files. |
+| `mise.toml` | Tool pins (uv, node, pnpm) and tasks; `mise tasks` lists them. |
 
 ## Lifecycle
 
@@ -42,7 +43,7 @@ In omp the same files are slash commands through symlinks in `.omp/commands/`: `
 
 ## Printing (bambi plugin)
 
-3D prints go to bambi, enabled here as the `bambi@bambi` Claude Code plugin (`.claude/settings.json`): skills `/bambi:print` (check, plan, slice, send) and `/bambi:print-log` (log outcomes and coupon fits), and the `bambi` CLI on PATH. `just print-pack <m>` writes the pack; `bambi init models/<m>/print` then `/bambi:print models/<m>`; `just print-results <m>` reads what came back. See `workflows/print-handoff.md`. Ownership:
+3D prints go to bambi, enabled here as the `bambi@bambi` Claude Code plugin (`.claude/settings.json`): skills `/bambi:print` (check, plan, slice, send) and `/bambi:print-log` (log outcomes and coupon fits), and the `bambi` CLI on PATH. `mise run print-pack <m>` writes the pack; `bambi init models/<m>/print` then `/bambi:print models/<m>`; `mise run print-results <m>` reads what came back. See `workflows/print-handoff.md`. Ownership:
 
 | File | Owner |
 |------|-------|
@@ -56,13 +57,13 @@ Recommendations in `results.json` are bambi's only channel back: apply or declin
 
 ## Commands
 
-Run `just` to list recipes. Key ones: `just ci`, `just fmt`, `just open <m>`, `just session <m> <slug>`, `just history <m>`, `just check|export|render|views|variants|animate|turntable <m>`, `just print-pack|print-results <m>`, `just wrap <m>`. The full CLI is `uv run blend --help`.
+Run `mise tasks` to list tasks (`mise.toml`). Key ones: `mise run ci`, `mise run fmt`, `mise run open <m>`, `mise run session <m> <slug>`, `mise run history <m>`, `mise run check|export|render|views|variants|animate|turntable <m>`, `mise run print-pack|print-results <m>`, `mise run wrap <m>`. The full CLI is `uv run blend --help`.
 
 ## Standards
 
 - Z up, model on z=0, real-world size; metres by default, mm for precise work.
 - Control is user-owned and never cleared by builders; Model is procedural. Do not apply modifiers without saying so.
-- Small, idempotent MCP steps; `look` once per step; save before any `just` command.
+- Small, idempotent MCP steps; `look` once per step; save before any `mise run` task.
 - Find nodes by type, read enum identifiers, never hardcode `Socket_N`.
 - Read the relevant `workflows/*.md` before modeling; update them at `/wrap`.
 

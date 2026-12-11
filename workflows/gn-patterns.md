@@ -25,7 +25,7 @@ Build a model as a stack of Geometry Nodes pattern modifiers on a host object, d
 3. **Params.** Move the values you want to tune into `params.toml [base]`. `build_all.py` applies them last. Add `[variants.<v>]` overrides for the options to compare.
 4. **Compare.**
    - Live: `params.grid()`, then `look`, then `params.clear_grid()`.
-   - Rendered: `just` → `uv run blend variants <m>` writes `out/variants.png`.
+   - Rendered: `mise run variants <m>` writes `out/variants.png`.
 5. **Readable trees.** Wrap each step of a builder in `with gn.stage(t, "1 · Outline ring"):`. `gn.arrange(t)` then lays the stages out left to right, each in a labelled, tinted Frame box, so the tree reads like the builder. Number the labels in flow order.
 6. **New pattern.** When a model-specific node tree proves reusable, move it to `lib/patterns/<name>.py` with `NAME`, `build(reset)` and `apply`. Add it to `patterns.ALL` and run `uv run blend patterns-lib`.
 7. **One panel for people who aren't modellers.** When a model has several hosts (for example one body per print colour), add a display host whose group (`GN_<Model>_<Name>`) runs the part groups as group nodes and joins them. Expose each shared input once, grouped with `t.interface.new_panel("Box")` and `t.interface.move_to_parent(sock, panel, i)`. Set the Control objects as defaults on the group-node sockets, so they don't show in the panel. Keep the part hosts in the hidden Print collection, and drive every non-object input from the display host:

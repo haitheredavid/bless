@@ -4,12 +4,12 @@ How a session works with the live Blender instance through blender-mcp. Read thi
 
 ## Setup (once)
 
-- `.mcp.json` runs `uvx blender-mcp`. The add-on must be installed in Blender: `just addon`, then restart Blender.
-- If `get_addon_status` reports `up_to_date: false`, tell the user to run `just addon`. Do not install it yourself mid-session.
+- `.mcp.json` runs `uvx blender-mcp`. The add-on must be installed in Blender: `mise run addon`, then restart Blender.
+- If `get_addon_status` reports `up_to_date: false`, tell the user to run `mise run addon`. Do not install it yourself mid-session.
 
 ## Connect
 
-1. `just open <model>` opens `models/<m>/model.blend`. The add-on bridge auto-starts on port **9876**.
+1. `mise run open <model>` opens `models/<m>/model.blend`. The add-on bridge auto-starts on port **9876**.
 2. Only one Blender can own the port. If another instance is open, the agent models into the wrong file. Ask the user to close it.
 3. Call `get_addon_status`, then `get_scene_info`.
 4. Assert the file before any write. Every write step begins with:
@@ -38,7 +38,7 @@ How a session works with the live Blender instance through blender-mcp. Read thi
 ## Co-editing protocol
 
 - At the start of every user prompt, re-read the state (`get_scene_info`, or a targeted query). The user may have moved, edited or deleted things since the last step.
-- The user may also be driving Blender from `blend repl` (`modeling-guide.md`) on the same bridge. Its inputs are logged with `log`; check `just history <m>` before assuming the last logged step is yours.
+- The user may also be driving Blender from `blend repl` (`modeling-guide.md`) on the same bridge. Its inputs are logged with `log`; check `mise run history <m>` before assuming the last logged step is yours.
 - **Control** objects belong to the user. Read them freely; change them only when the prompt asks, and say what changed.
 - Modifier inputs are shared knobs. If an input differs from `params.toml`, ask whether the hand value should become the new param before overwriting it.
 - Never apply modifiers, join objects or convert to mesh without saying so. That breaks the live parametric chain (see `modeling-guide.md`). If it is needed, log it as a step named `detach-<obj>`.
@@ -48,7 +48,7 @@ How a session works with the live Blender instance through blender-mcp. Read thi
 
 - Python globals persist between `execute_blender_code` calls. `build_all.py` reloads `kit`; reload any other ad-hoc import yourself (`importlib.reload`).
 - Undo over MCP is unreliable. Make changes reversible with params, or `/checkpoint` before a risky step.
-- Save (`bpy.ops.wm.save_mainfile()`) before any `just` / `blend` command. Headless scripts read the file from disk.
+- Save (`bpy.ops.wm.save_mainfile()`) before any `mise run` / `blend` command. Headless scripts read the file from disk.
 - Units: in an mm model 1 BU = 1 mm. Check `scene.unit_settings` before writing literal sizes.
 
 ## Logging steps
@@ -61,7 +61,7 @@ How a session works with the live Blender instance through blender-mcp. Read thi
 ## Failure recovery
 
 - **Bridge not responding:** ask the user whether Blender is open and responsive. Do not relaunch Blender while the user may have unsaved work.
-- **Wrong file open:** stop writing. Ask the user to save it and run `just open <m>`.
+- **Wrong file open:** stop writing. Ask the user to save it and run `mise run open <m>`.
 - **Crash or lost work:** reopen, rebuild with `build_all.py`, then replay `log/` steps after the last promoted one.
 - **Step raised mid-way:** re-query the state before retrying. A partial step may have created objects.
 
