@@ -13,6 +13,9 @@ wheels/
 .env
 *.blend1
 *.blend@
+# .blend and .stl stay local; not versioned (backup: ../bless-binaries-backup-20261210)
+*.blend
+*.stl
 models/*/out/*
 !models/*/out/.gitkeep
 # bambi scratch in print packs (session.toml, results.json, thumb.png are committed)

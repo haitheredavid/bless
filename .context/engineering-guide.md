@@ -38,7 +38,8 @@
 
 ## Binaries and LFS
 
-- `*.blend`, images, `*.glb|fbx|obj|stl|3mf`, video and gif live in Git LFS (`.gitattributes`). Fresh clones need `git lfs install`.
+- Images, `*.glb|fbx|obj|3mf`, video and gif live in Git LFS (`.gitattributes`). Fresh clones need `git lfs install`.
+- `*.blend` and `*.stl` are gitignored and live only on the working machine: `model.blend` (with its user-owned Control) and print-pack STLs are not versioned, so a fresh clone has builders, toml and docs but no `.blend`. Back them up yourself.
 - `models/*/out/` and `*.blend1` are gitignored.
 
 ## Search scope
