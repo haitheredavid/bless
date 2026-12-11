@@ -1,0 +1,60 @@
+# GN inputs for this model. kit.params pushes [base] (merged with a variant's overrides)
+# into the matching modifier inputs by socket name. Keys are the GN input names;
+# "Skull_X/Name" scopes a key to one object (applied after the shared key above it).
+# Lengths in mm.
+
+# Base = the Tim Burton look picked 2026-10-25 (out/variants.png): bulb cranium, spindly
+# face, big hollow eyes, stitched seam, soft. The first dome look is [variants.classic].
+[base]
+"Height" = 9.0               # relief height above the flat back
+"Edge Power" = 0.4           # dome profile: <1 full/round shoulders, >1 pointed
+"Ridge" = 0.6                # midline crest added on top of the dome
+"Cut Floor" = 2.0            # socket / cavity floor above the back (GN min 1.2 mm skin)
+"Pin Diameter" = 2.2         # safety-pin channel: bore / trench width (wire <= 1 mm + clearance)
+"Pin Length" = 22.0          # channel along y: 6 mm open trench, ~8 mm floored bore, 6 mm trench
+"Pin Z" = 2.4                # bore centre above the back: 1.3 mm floor, top at 3.5 mm
+"Pin Y" = -12.0              # channel centre along y, under the cranium
+"Pin Trench" = 6.0
+"Smooth" = 6                 # SDF mean-filter iterations
+"Socket Scale" = 1.45        # each closed cut scaled about its centre
+"Cranium Swell" = 1.45       # back of the skull widened, fading to the tip
+"Width Scale" = 0.8
+"Stitches" = 7
+"Stitch Depth" = 1.0
+"Groove Width" = 0.8
+"Skull_Human/Height" = 10.0
+"Skull_Human/Edge Power" = 0.45
+"Skull_Human/Socket Scale" = 1.25   # keeps a nose bridge between the eyes
+"Skull_Human_B/Height" = 10.0       # Human versions B/C: same settings as Skull_Human,
+"Skull_Human_B/Edge Power" = 0.45   # their Control curves differ (teeth, eyes, nose)
+"Skull_Human_B/Socket Scale" = 1.25
+"Skull_Human_C/Height" = 10.0
+"Skull_Human_C/Edge Power" = 0.45
+"Skull_Human_C/Socket Scale" = 1.25
+"Skull_Human_C/Groove Width" = 1.0  # bolder gaps between the big teeth
+"Skull_Raven/Height" = 8.0
+"Skull_Raven/Ridge" = 0.6
+"Skull_Raven/Socket Scale" = 1.3    # keeps >= 0.8 mm side wall beside the eye
+"Skull_Cerberus/Socket Scale" = 1.3 # bambi plan: eye wall < 0.8 mm at 1.45
+
+[variants.classic]           # the first dome look (sharp sockets, no styling)
+"Edge Power" = 0.5
+"Ridge" = 1.5
+"Smooth" = 3
+"Socket Scale" = 1.0
+"Cranium Swell" = 1.0
+"Width Scale" = 1.0
+"Stitches" = 0
+"Skull_Human/Socket Scale" = 1.0
+"Skull_Human_B/Socket Scale" = 1.0
+"Skull_Human_C/Socket Scale" = 1.0
+"Skull_Raven/Socket Scale" = 1.0
+"Skull_Cerberus/Socket Scale" = 1.0
+
+[variants.slim]
+"Height" = 7.0
+"Edge Power" = 0.6
+
+[variants.bold]
+"Height" = 11.0
+"Edge Power" = 0.3

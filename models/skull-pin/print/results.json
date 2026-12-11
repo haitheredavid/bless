@@ -1,0 +1,120 @@
+{
+  "schema": "print-results/1",
+  "model": "skull-pin",
+  "pack": "print",
+  "runs": [
+    {
+      "id": "che-20261025-01",
+      "kind": "check",
+      "at": "2026-10-25T19:17:39-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 6,
+        "block": 0
+      },
+      "layer_height": 0.2,
+      "supports": false,
+      "report": "out/check.json",
+      "spec_hash": "24afb5d608566c84"
+    },
+    {
+      "id": "che-20261025-02",
+      "kind": "check",
+      "at": "2026-10-25T19:18:06-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 6,
+        "block": 0
+      },
+      "layer_height": 0.2,
+      "supports": false,
+      "report": "out/check.json",
+      "spec_hash": "7747457e32c63a47"
+    },
+    {
+      "id": "che-20261025-03",
+      "kind": "check",
+      "at": "2026-10-25T19:18:16-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 6,
+        "block": 0
+      },
+      "layer_height": 0.2,
+      "supports": false,
+      "report": "out/check.json",
+      "spec_hash": "7747457e32c63a47"
+    },
+    {
+      "id": "che-20261025-04",
+      "kind": "check",
+      "at": "2026-10-25T19:18:51-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 6,
+        "block": 0
+      },
+      "layer_height": 0.2,
+      "supports": false,
+      "report": "out/check.json",
+      "spec_hash": "184d40ae09448ec1"
+    },
+    {
+      "id": "che-20261025-05",
+      "kind": "check",
+      "at": "2026-10-25T19:19:48-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 6,
+        "block": 0
+      },
+      "layer_height": 0.2,
+      "supports": false,
+      "report": "out/check.json",
+      "spec_hash": "81409662dfafa52a"
+    },
+    {
+      "id": "che-20261025-06",
+      "kind": "check",
+      "at": "2026-10-25T19:20:01-04:00",
+      "severity": "warn",
+      "summary": {
+        "ok": 0,
+        "warn": 6,
+        "block": 0
+      },
+      "layer_height": 0.2,
+      "supports": false,
+      "report": "out/check.json",
+      "spec_hash": "81409662dfafa52a"
+    },
+    {
+      "id": "sli-20261025-01",
+      "kind": "slice",
+      "at": "2026-10-25T19:20:06-04:00",
+      "file": "out/skull-pin.gcode.3mf",
+      "machine": "p1s_0.4",
+      "process": "0.20mm_standard",
+      "filaments": [
+        "pla_basic"
+      ],
+      "plate": "Textured PEI Plate",
+      "overrides": {
+        "enable_support": 0
+      },
+      "seconds": 3309,
+      "grams": 21.6,
+      "grams_per_filament": [
+        21.6
+      ],
+      "filament_changes": 0,
+      "spec_hash": "81409662dfafa52a"
+    }
+  ],
+  "recommendations": []
+}

@@ -1,0 +1,103 @@
+name = "skull-pin"
+created = "2026-10-25"
+intent = "Four long, narrow skull pins (Cerberus, ram, raven, elongated human) for a Hades Halloween costume: ~60 mm half-round reliefs with flat backs and a hidden lengthwise safety-pin tunnel, printed together on one plate."
+status = "active"             # active | done (`blend model done` sets it)
+workflows = ["mcp-modeling-loop", "gn-patterns", "sketch-to-curve", "variant-grid-exploration", "print-fit-and-sectioning", "print-handoff"]
+tags = ["3d-print", "jewelry", "relief", "stylized", "parametric", "halloween"]
+
+[units]                       # applied by `blend model new`; 1 Blender unit = 1 m by default
+scale_length = 0.001            # 0.001 + length_unit = "MILLIMETERS" for mm-scale work
+length_unit = "MILLIMETERS"
+
+[export]                      # `blend export`
+formats = ["stl", "glb"]      # stl for the slicer; glb for viewing
+split = true                  # one file per skull
+
+[render]                      # `blend render` studio still -> render.png
+# framing = "fit"             # fit: fill the frame; wide: show the floor around it
+# scene = "Scene"             # scene to render (default: the saved one)
+
+# `blend views` shots. Model coords: flat back on z=0, relief toward +Z, skull snout toward +Y.
+[[views]]
+name = "hero"                 # low 3/4 to read relief depth
+azimuth = -60
+elevation = 30
+
+[[views]]
+name = "plan"                 # top-down: outlines, the plate layout
+azimuth = -90
+elevation = 89
+
+[[views]]
+name = "profile"              # side-on: dome height and ridge
+azimuth = 0
+elevation = 0
+
+[[views]]
+name = "back"                 # stood up, seen from behind: flat back and pin tunnel
+upright = true
+azimuth = 70
+elevation = 15
+
+[print]                       # `blend print-pack` -> print/ handoff for a printing agent
+collection = "Model"          # 6 skulls, one plate: Cerberus, Ram, Raven, Human, Human_B, Human_C
+bed = 256                     # mm, square (Bambu Lab P1S)
+printer = "Bambu Lab P1S"
+material = "PLA"
+orientation = "as modelled: flat back on the bed, relief up. The back pin channel is a 2.2 mm bore (1.3 mm floor, bridged 2.2 mm ceiling) with open trenches at both ends; no supports"
+hardware = ["6x safety pins (wire <= 1.0 mm), one per skull"]
+assembly = [
+  "Push the safety pin through the costume fabric, then into one end trench on the skull's back, along the floored bore and out of the other trench.",
+  "Push it back through the fabric and close the clasp: the skull hangs on the pin, cranium up.",
+]
+# feedback_applied = []      # results.json recommendation ids taken (`blend print-results`)
+# feedback_declined = []     # ...or turned down; re-pack after editing
+
+[[print.part]]
+match = "Skull_*"
+supports = "none"
+supports_why = "flat back on the bed; relief domes are self-supporting; the pin bore's 2.2 mm ceiling bridges"
+filament = 1
+colour = "single"
+
+# [[print.part]]              # per-part intent; fnmatch `match`, later entries win key by key
+# match = "Piece_*"
+# supports = "none"           # none | auto | build-plate | everywhere
+# supports_why = ""
+# filament = 1
+# colour = "single"           # single | ams | glue-in | paint | engrave
+# into = "Body"               # colour host for ams inlays / glue-in pockets
+# rotate = [90, 0, 0]         # Euler XYZ degrees, applied before laying on the bed
+# flat = true                 # largest face down (beats rotate)
+# orientation_why = ""
+
+# [[print.filament]]          # multi-material only
+# id = 1
+# role = "body"
+# material = "pla"
+# color = "#111111"
+# profile_hint = "pla_basic"  # a bambi filament profile
+
+# [[print.coupon]]            # fit test; lives in the pack that prints it
+# id = "tenon"
+# param = "builders/joinery.py:TENON_CLEAR"
+# values = [0.10, 0.15, 0.20]
+# parts = { "0.10" = ["Coupon_C10_*"], "0.15" = ["Coupon_C15_*"], "0.20" = ["Coupon_C20_*"] }
+# rule = "tightest that slides in by hand"
+
+# [print.Coupon]              # `blend print-pack <m> --collection Coupon` -> print/coupon/
+# orientation = ""            # replaces orientation/flat/hardware/assembly/intent/feedback_*;
+                              # [[print.Coupon.part]] etc. replace the inherited arrays
+
+# [site]                      # Pages viewer; `blend export <m> --web` publishes the model
+# parts = "Print"             # collection shown as "print parts" (default [print] collection; "" for none)
+# upright = true              # stand it up as hung (default: the hero view's upright)
+# speckle = false             # link the Speckle project (only once it's public)
+
+[speckle]                     # /checkpoint publishes here; see .context/speckle-guide.md
+account = "haitheredavid@gmail.com"   # chosen by email, never the connector's default
+project_id = "de2b7457ae"     # app.speckle.systems project "blender-sessions"
+
+[turntable]                   # `blend turntable` -> out/<session>-turntable.mp4 + .gif
+frames = 120
+fps = 30

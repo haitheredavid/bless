@@ -1,0 +1,30 @@
+name = "skull-pin"
+created = "2026-10-25"
+intent = "Four long, narrow skull pins (Cerberus, ram, raven, elongated human) for a Hades Halloween costume: ~60 mm half-round reliefs with flat backs and a hidden lengthwise safety-pin tunnel, printed together on one plate."
+
+[paths]                       # a print pack: the files below belong to the modelling repo
+kind = "pack"
+blend = "parts.blend"
+exports = "stl"
+out = "out"                   # bambi's: sliced files (gitignore it upstream)
+
+[source]                      # what `bambi init` read; `bambi status` compares the live spec
+repo = "blender-sessions"
+model = "skull-pin"
+pack = "print"
+spec_created = "2026-10-25T19:19:41-04:00"
+spec_hash = "81409662dfafa52a"
+
+[slice]
+machine = "p1s_0.4"           # profiles/machine/<name>.json
+process = "0.20mm_standard"
+filament = "pla_basic"
+plate = "Textured PEI Plate"  # or Cool Plate, Engineering Plate, High Temp Plate, Supertack Plate
+orient = false                # packs arrive in print orientation; Bambu's auto-orient fights it
+arrange = true
+
+[slice.overrides]             # supports = 'none' from the spec
+enable_support = 0
+
+[print]
+ams_slot = 0                  # AMS tray (0-15), or -1 for external spool
