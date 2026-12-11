@@ -33,3 +33,7 @@ dev = [
 [tool.ty.environment]
 # lib/ and blender_scripts/ go on sys.path at runtime (builders, headless scripts).
 extra-paths = ["lib", "blender_scripts"]
+
+[tool.ruff]
+# step logs are verbatim recordings of live MCP steps (`blend` StepLog); keep them as run
+extend-exclude = ["models/*/log"]

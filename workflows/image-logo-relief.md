@@ -29,12 +29,15 @@ Use this to turn a flat logo image (PNG or JPEG, light-on-dark or the reverse) i
 # outward offset of every traced loop (strokes grow, counters shrink) before Fill Curve
 tan = gn.node(t, "GeometryNodeInputTangent")
 side = gn.node(t, "ShaderNodeVectorMath", props={"operation": "CROSS_PRODUCT"})
-gn.link(t, tan, "Tangent", side, 0); side.inputs[1].default_value = (0, 0, -1)
+gn.link(t, tan, "Tangent", side, 0)
+side.inputs[1].default_value = (0, 0, -1)
 unit = gn.node(t, "ShaderNodeVectorMath", props={"operation": "NORMALIZE"})
 off = gn.node(t, "ShaderNodeVectorMath", props={"operation": "SCALE"})
-gn.link(t, side, "Vector", unit, 0); gn.link(t, unit, "Vector", off, 0)
+gn.link(t, side, "Vector", unit, 0)
+gn.link(t, unit, "Vector", off, 0)
 move = gn.node(t, "GeometryNodeSetPosition")
-gn.link(t, info, "Geometry", move, "Geometry"); gn.link(t, off, "Vector", move, "Offset")
+gn.link(t, info, "Geometry", move, "Geometry")
+gn.link(t, off, "Vector", move, "Offset")
 ```
 Reference implementation: `models/art-dealers-logo/builders/` (`trace_logo.py`, `10_control.py`, `logo_geo.py`, `20_base.py`, `30_face.py`).
 

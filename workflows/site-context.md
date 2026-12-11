@@ -50,7 +50,7 @@ for name in sorted(n for n in sys.modules if n.split(".")[0] == "kit"):
     importlib.reload(sys.modules[name])
 from kit import blosm
 
-print(blosm.fetch("terrain"))   # next calls: "buildings", "ground", "photoreal"
+print(blosm.fetch("terrain"))  # next calls: "buildings", "ground", "photoreal"
 ```
 ```python
 print(blosm.stash(), blosm.link(), blosm.attribution())

@@ -31,9 +31,13 @@ Build a model as a stack of Geometry Nodes pattern modifiers on a host object, d
 7. **One panel for people who aren't modellers.** When a model has several hosts (for example one body per print colour), add a display host whose group (`GN_<Model>_<Name>`) runs the part groups as group nodes and joins them. Expose each shared input once, grouped with `t.interface.new_panel("Box")` and `t.interface.move_to_parent(sock, panel, i)`. Set the Control objects as defaults on the group-node sockets, so they don't show in the panel. Keep the part hosts in the hidden Print collection, and drive every non-object input from the display host:
    ```python
    slot = getattr(part_mod.properties.inputs, item.identifier)  # Blender 5 input storage
-   fc = slot.driver_add("value"); fc.driver.type = "AVERAGE"
-   var = fc.driver.variables.new(); var.targets[0].id = display_obj
-   var.targets[0].data_path = getattr(mod.properties.inputs, gn.socket_id(t, item.name)).path_from_id("value")
+   fc = slot.driver_add("value")
+   fc.driver.type = "AVERAGE"
+   var = fc.driver.variables.new()
+   var.targets[0].id = display_obj
+   var.targets[0].data_path = getattr(
+       mod.properties.inputs, gn.socket_id(t, item.name)
+   ).path_from_id("value")
    ```
    The print parts then always match what's on screen, live and headless. Point `[print] collection` at Print (print-pack reveals it). Reference: `models/art-dealers-logo/builders/40_logo.py`.
 
